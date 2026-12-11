@@ -1,24 +1,31 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// NPC'nin zamanlanmış rutinini yürütür.
-// Her adım: "Döngünün X. saniyesinde şu noktaya yürü."
+// NPC'nin zamanlanmış rutinini yürütür ve hedefe vardığını duyurur.
 [RequireComponent(typeof(NavMeshAgent))]
 public class NPCRoutine : MonoBehaviour
 {
-    // [System.Serializable] sayesinde bu küçük sınıf Inspector'da görünür ve doldurulabilir
     [System.Serializable]
     public class RutinAdimi
     {
-        public string aciklama;      // Sadece bizim için not (Console'da görünecek)
-        public float baslamaZamani;  // Döngünün kaçıncı saniyesinde yola çıksın
+        public string aciklama;      // Sadece bizim için not
+        public float baslamaZamani;  // Görev saatinin kaçıncı saniyesinde yola çıksın
         public Transform hedef;      // Nereye yürüsün
     }
 
+    [SerializeField] private string npcAdi = "NPC";
     [SerializeField] private RutinAdimi[] adimlar;
+    [SerializeField] private float varisMesafesi = 0.75f;
 
     private NavMeshAgent agent;
     private int siradakiAdim = 0;
+    private Transform mevcutHedef;
+    private bool yolda = false;
+
+    // Diğer scriptlerin okuyabileceği bilgiler
+    public string NpcAdi => npcAdi;
+    public Transform MevcutHedef => mevcutHedef;
+    public bool Yolda => yolda;
 
     private void Awake()
     {
@@ -27,19 +34,52 @@ public class NPCRoutine : MonoBehaviour
 
     private void Update()
     {
-        // Bütün adımlar bittiyse yapacak bir şey yok
-        if (adimlar == null || siradakiAdim >= adimlar.Length) return;
+        RutinKontrol();
+        VarisKontrol();
+    }
 
-        // Sahne yükleneli kaç saniye oldu (döngü yeniden başlayınca 0'a döner)
-        float zaman = Time.timeSinceLevelLoad;
+    // Sıradaki adımın saati geldi mi?
+    private void RutinKontrol()
+    {
+        if (GameClock.Instance == null || !GameClock.Instance.Calisiyor) return;
+        if (adimlar == null || siradakiAdim >= adimlar.Length) return;
 
         RutinAdimi adim = adimlar[siradakiAdim];
 
-        if (zaman >= adim.baslamaZamani)
+        if (GameClock.Instance.Zaman >= adim.baslamaZamani)
         {
-            agent.SetDestination(adim.hedef.position);
-            Debug.Log(name + " → " + adim.aciklama + " (" + zaman.ToString("F1") + " sn)");
+            Debug.Log(npcAdi + " → " + adim.aciklama + " (" + GameClock.Instance.Zaman.ToString("F1") + " sn)");
+            HedefeGit(adim.hedef);
             siradakiAdim++;
+        }
+    }
+
+    // NPC'yi bir noktaya gönderir. Başka scriptler de çağırabilir.
+    public void HedefeGit(Transform hedef)
+    {
+        if (hedef == null) return;
+
+        mevcutHedef = hedef;
+        agent.isStopped = false;
+        agent.SetDestination(hedef.position);
+        yolda = true;
+    }
+
+    // Hedefe vardık mı?
+    private void VarisKontrol()
+    {
+        if (!yolda) return;
+        if (agent.pathPending) return; // Yol hâlâ hesaplanıyor
+
+        // Yükseklik farkını yok sayarak hedefe olan yatay mesafe
+        Vector3 fark = mevcutHedef.position - transform.position;
+        fark.y = 0f;
+
+        if (agent.remainingDistance <= agent.stoppingDistance + 0.1f && fark.magnitude <= varisMesafesi)
+        {
+            yolda = false;
+            Debug.Log(npcAdi + " VARDI: " + mevcutHedef.name);
+            GameEvents.RaiseNPCArrived(this, mevcutHedef);
         }
     }
 }
