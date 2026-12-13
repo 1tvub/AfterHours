@@ -18,7 +18,8 @@ public class GameClock : MonoBehaviour
 
     private void Start()
     {
-        if (otomatikBasla) Baslat();
+        // İlk döngüde görev konuşmayla başlar; sonraki döngülerde (R) saat hemen başlar
+        if (otomatikBasla || TimeLoopManager.DonguSayisi > 1) Baslat();
     }
 
     private void Update()

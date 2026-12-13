@@ -17,6 +17,13 @@ public class InteractionPrompt : MonoBehaviour
 
     private void Update()
     {
+        // Konuşma kutusu açıkken ipucu gösterme
+        if (DialogueUI.Instance != null && DialogueUI.Instance.Acik)
+        {
+            ipucuText.text = "";
+            return;
+        }
+
         // 1) Elinde bir şey varsa onun etiketini göster
         if (etkilesim.TasinanEsya != null)
         {
@@ -37,7 +44,13 @@ public class InteractionPrompt : MonoBehaviour
         }
 
         bool tasinabilir = enYakin.GetComponent<CarryableObject>() != null;
-        ipucuText.text = enYakin.Etiket + (tasinabilir ? "\n<size=70%>[F] Al</size>" : "");
+        bool konusulabilir = enYakin.GetComponent<NPCDialogue>() != null;
+
+        string tuslar = "";
+        if (tasinabilir) tuslar = "[F] Al";
+        else if (konusulabilir) tuslar = "[E] Konuş";
+
+        ipucuText.text = enYakin.Etiket + (tuslar != "" ? "\n<size=70%>" + tuslar + "</size>" : "");
     }
 
     private Inspectable EnYakinIncelenebilir()

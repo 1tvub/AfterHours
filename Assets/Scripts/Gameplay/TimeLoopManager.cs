@@ -9,6 +9,16 @@ public class TimeLoopManager : MonoBehaviour
     // static: sahne yeniden yüklense de silinmez
     public static int DonguSayisi = 1;
 
+
+    // Editörde Domain Reload kapalı olduğu için static değişkenler Play'ler arasında silinmiyor.
+    // Bu fonksiyon her Play başlangıcında otomatik çalışıp sayacı sıfırlar.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void StaticSifirla()
+    {
+        DonguSayisi = 1;
+    }
+
+
     [Header("Süre")]
     [SerializeField] private float donguSuresi = 180f;
 
@@ -56,6 +66,15 @@ public class TimeLoopManager : MonoBehaviour
         }
 
         if (oyunBitti || GameClock.Instance == null) return;
+
+
+        // Görev henüz başlamadıysa (serbest keşif) sayaç yerine yönlendirme göster
+        if (!GameClock.Instance.Calisiyor)
+        {
+            sureText.text = "DJ ile konuş";
+            sureText.color = Color.white;
+            return;
+        }
 
         float kalan = Mathf.Max(0f, donguSuresi - GameClock.Instance.Zaman);
 
