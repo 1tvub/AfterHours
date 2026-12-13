@@ -41,6 +41,7 @@ public class ItemReceiver : MonoBehaviour
 
         if (teslimSonrasiHedef != null)
         {
+            rutin.RutiniDurdur(); // Yeni görevi var, eski rutine dönmesin
             rutin.HedefeGit(teslimSonrasiHedef);
         }
     }

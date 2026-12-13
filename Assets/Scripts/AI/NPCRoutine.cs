@@ -54,9 +54,16 @@ public class NPCRoutine : MonoBehaviour
         }
     }
 
+    // Rutini bitirir: kalan adımlar artık çalışmaz (ör. NPC'ye yeni bir görev verildiğinde)
+    public void RutiniDurdur()
+    {
+        if (adimlar != null) siradakiAdim = adimlar.Length;
+    }
+
     // NPC'yi bir noktaya gönderir. Başka scriptler de çağırabilir.
     public void HedefeGit(Transform hedef)
     {
+
         if (hedef == null) return;
 
         mevcutHedef = hedef;

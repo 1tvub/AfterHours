@@ -110,7 +110,7 @@ public class TimeLoopManager : MonoBehaviour
     {
         hedefText.text =
             "DÖNGÜ " + DonguSayisi + "\n" +
-            (dogruKayitDJde ? "[x] " : "[  ] ") + "Doğru kayıt DJ'de\n" +
+                        (dogruKayitDJde ? "[x] " : "[  ] ") + "Afişteki kayıt DJ'e ulaşsın\n" +
             (sesSistemiHazir ? "[x] " : "[  ] ") + "Ses sistemi hazır";
     }
 
