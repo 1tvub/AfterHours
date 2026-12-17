@@ -85,7 +85,7 @@ public class TimeLoopManager : MonoBehaviour
 
         if (kalan <= 0f)
         {
-            Bitir(false, "Süre doldu.\nHazırlıklar etkinliğe yetişmedi.");
+            Bitir(false, "Saat doldu, sahne sessiz kaldı.\nHazırlıklar yetişmedi.");
         }
     }
 
@@ -102,7 +102,7 @@ public class TimeLoopManager : MonoBehaviour
         }
         else
         {
-            Bitir(false, "Yanlış kayıt DJ'e ulaştı.\nEtkinlikte yanlış kayıt çalındı.");
+            Bitir(false, "Sahnede dünün kaydı çalıyor.\nKimse fark etmedi. Ama sen ettin.");
         }
     }
 
@@ -121,7 +121,7 @@ public class TimeLoopManager : MonoBehaviour
     {
         if (dogruKayitDJde && sesSistemiHazir)
         {
-            Bitir(true, "Yayın başladı!\nDoğru kayıt çalıyor.");
+            Bitir(true, "Yayın başladı. Pasajda doğru kayıt çalıyor.\nAma DJ afişe bakıp bir an duraksadı...");
         }
     }
 
@@ -141,8 +141,15 @@ public class TimeLoopManager : MonoBehaviour
         GameClock.Instance.Durdur();
         Time.timeScale = 0f; // Her şeyi dondur
 
-        string baslik = kazandi ? "<color=#7CFF9E>BAŞARDIN</color>" : "<color=#FF7C7C>OLMADI</color>";
-        sonucText.text = baslik + "\n\n" + mesaj + "\n\n<size=70%>R — Döngüyü yeniden başlat</size>";
+        string baslik = kazandi
+            ? "<color=#E7C98A>GÜN 1 TAMAMLANDI</color>"
+            : "<color=#FF7C7C>OLMADI</color>";
+
+        string altSatir = kazandi
+            ? "<size=60%><color=#CB914C>GÜN 2 — Bir Şeyler Ters Gidiyor · Kilidi açıldı</color></size>"
+            : "<size=70%>R — Zamanı geri sar ve tekrar dene</size>";
+
+        sonucText.text = baslik + "\n\n" + mesaj + "\n\n" + altSatir;
         sonucPaneli.SetActive(true);
 
         Debug.Log((kazandi ? "KAZANDIN: " : "KAYBETTİN: ") + mesaj);
