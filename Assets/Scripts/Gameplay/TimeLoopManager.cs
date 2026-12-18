@@ -87,7 +87,21 @@ public class TimeLoopManager : MonoBehaviour
         {
             sureText.text = "—:—";
             sureText.color = new Color(1f, 1f, 1f, 0.5f);
-            if (djGorevIsareti != null) djGorevIsareti.SetActive(true);
+
+            if (GameClock.Instance.GeriSayim > 0f)
+            {
+                // R sonrası döngü başı geri sayımı
+                if (djGorevIsareti != null) djGorevIsareti.SetActive(false);
+                if (bildirimText != null)
+                {
+                    bildirimText.text = "ZAMAN GERİ ALINDI · DÖNGÜ " + DonguSayisi +
+                                        "\n<size=220%>" + Mathf.CeilToInt(GameClock.Instance.GeriSayim) + "</size>";
+                }
+            }
+            else
+            {
+                if (djGorevIsareti != null) djGorevIsareti.SetActive(true);
+            }
             return;
         }
 
@@ -98,7 +112,7 @@ public class TimeLoopManager : MonoBehaviour
             if (djGorevIsareti != null) djGorevIsareti.SetActive(false);
 
             if (DonguSayisi == 1) Bildir("GÖREV BAŞLADI · " + donguSuresi + " saniye");
-            else Bildir("DÖNGÜ " + DonguSayisi + " · Zaman geri alındı");
+            else Bildir("DÖNGÜ " + DonguSayisi + " · Görev başladı");
 
             HedefleriGuncelle();
         }
@@ -166,7 +180,7 @@ public class TimeLoopManager : MonoBehaviour
 
         bool saatCalisiyor = GameClock.Instance != null && GameClock.Instance.Calisiyor;
 
-        if (!gorevBasladi && !saatCalisiyor)
+        if (!gorevBasladi && !saatCalisiyor && DonguSayisi == 1)
         {
             metin += "<b>DJ ile konuş</b>\n<size=80%>Etkinlik hazırlıkları hakkında bilgi al.</size>";
             ipucu = "DJ müzik dükkânında, başının üstünde ! işareti var.";

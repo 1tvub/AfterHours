@@ -6,10 +6,12 @@ public class GameClock : MonoBehaviour
 {
     public static GameClock Instance { get; private set; }
 
-    [SerializeField] private bool otomatikBasla = true; // Test için: sahne açılınca saat başlasın
+    [SerializeField] private bool otomatikBasla = false;
+    [SerializeField] private float donguBaslangicBeklemesi = 3f; // R sonrası geri sayım
 
-    public float Zaman { get; private set; }     // Görev başlayalı kaç saniye oldu
-    public bool Calisiyor { get; private set; }  // Saat şu an ilerliyor mu
+    public float Zaman { get; private set; }       // Görev başlayalı kaç saniye oldu
+    public bool Calisiyor { get; private set; }    // Saat şu an ilerliyor mu
+    public float GeriSayim { get; private set; }   // Döngü başındaki geri sayımdan kalan süre
 
     private void Awake()
     {
@@ -18,12 +20,29 @@ public class GameClock : MonoBehaviour
 
     private void Start()
     {
-        // İlk döngüde görev konuşmayla başlar; sonraki döngülerde (R) saat hemen başlar
-        if (otomatikBasla || TimeLoopManager.DonguSayisi > 1) Baslat();
+        if (otomatikBasla)
+        {
+            Baslat();
+        }
+        else if (TimeLoopManager.DonguSayisi > 1)
+        {
+            // İlk döngüde görev DJ konuşmasıyla başlar; sonraki döngülerde 3 sn geri sayımla
+            GeriSayim = donguBaslangicBeklemesi;
+        }
     }
 
     private void Update()
     {
+        if (GeriSayim > 0f)
+        {
+            GeriSayim -= Time.deltaTime;
+            if (GeriSayim <= 0f)
+            {
+                GeriSayim = 0f;
+                Baslat();
+            }
+        }
+
         if (Calisiyor) Zaman += Time.deltaTime;
     }
 

@@ -53,6 +53,9 @@ public class PlayerInteraction : MonoBehaviour
 
     private void EsyaAlmayiDene()
     {
+        // Görev başlamadan görev eşyaları alınamaz
+        if (GameClock.Instance != null && !GameClock.Instance.Calisiyor) return;
+
         CarryableObject enYakin = EnYakinEsyayiBul();
         if (enYakin == null) return;
 

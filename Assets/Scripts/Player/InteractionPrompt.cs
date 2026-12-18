@@ -54,7 +54,8 @@ public class InteractionPrompt : MonoBehaviour
         bool konusulabilir = enYakin.GetComponent<NPCDialogue>() != null;
 
         string tuslar = "";
-        if (tasinabilir) tuslar = "[F] Al";
+        bool gorevAktif = GameClock.Instance == null || GameClock.Instance.Calisiyor;
+        if (tasinabilir) tuslar = gorevAktif ? "[F] Al" : "<color=#8A7A68>Görev başlamadan alınamaz</color>";
         else if (konusulabilir) tuslar = "[E] Konuş";
 
         ipucuText.text = enYakin.Etiket + (tuslar != "" ? "\n<size=70%>" + tuslar + "</size>" : "");
