@@ -11,6 +11,10 @@ public class PlayerInteraction : MonoBehaviour
     private CarryableObject tasinanEsya;
     public CarryableObject TasinanEsya => tasinanEsya;
 
+    // Teslim yapılan kare: aynı E basışıyla konuşma açılmasın diye
+    public int SonTeslimKaresi { get; private set; } = -1;
+
+
     private void Update()
     {
         if (Keyboard.current == null) return;
@@ -18,8 +22,26 @@ public class PlayerInteraction : MonoBehaviour
         // F: Al / Bırak
         if (Keyboard.current.fKey.wasPressedThisFrame)
         {
-            if (tasinanEsya != null) EsyayiBirak();
-            else EsyaAlmayiDene();
+            if (tasinanEsya != null)
+            {
+                // Yakında boş bir yerleştirme noktası varsa oraya oturt, yoksa önüne bırak
+                PlacementSlot slot = PlacementSlot.EnYakinBos(transform.position, 1.8f);
+
+                if (slot != null)
+                {
+                    slot.Yerlestir(tasinanEsya);
+                    Debug.Log("Yerleştirdin: " + tasinanEsya.EsyaAdi + " → " + slot.Etiket);
+                    tasinanEsya = null;
+                }
+                else
+                {
+                    EsyayiBirak();
+                }
+            }
+            else
+            {
+                EsyaAlmayiDene();
+            }
         }
 
         // E: Elindeki eşyayı yakındaki NPC'ye teslim et
@@ -91,6 +113,7 @@ public class PlayerInteraction : MonoBehaviour
             if (alici != null && alici.KabulEderMi(tasinanEsya))
             {
                 alici.TeslimAl(EsyayiElindenAl());
+                SonTeslimKaresi = Time.frameCount;
                 return;
             }
         }

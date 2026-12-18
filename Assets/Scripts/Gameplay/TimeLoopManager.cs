@@ -3,24 +3,21 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Döngünün süresini, kazanma/kaybetme koşullarını ve yeniden başlatmayı yönetir.
+// Döngünün süresini, görev panelini, kazanma/kaybetme koşullarını ve yeniden başlatmayı yönetir.
 public class TimeLoopManager : MonoBehaviour
 {
     // static: sahne yeniden yüklense de silinmez
     public static int DonguSayisi = 1;
 
-
-    // Editörde Domain Reload kapalı olduğu için static değişkenler Play'ler arasında silinmiyor.
-    // Bu fonksiyon her Play başlangıcında otomatik çalışıp sayacı sıfırlar.
+    // Editörde Domain Reload kapalı olduğu için her Play başında sıfırla
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void StaticSifirla()
     {
         DonguSayisi = 1;
     }
 
-
     [Header("Süre")]
-    [SerializeField] private float donguSuresi = 180f;
+    [SerializeField] private float donguSuresi = 90f;
 
     [Header("Koşullar")]
     [SerializeField] private ItemReceiver dj;
@@ -32,10 +29,15 @@ public class TimeLoopManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI hedefText;
     [SerializeField] private GameObject sonucPaneli;
     [SerializeField] private TextMeshProUGUI sonucText;
+    [SerializeField] private TextMeshProUGUI bildirimText;   // "GÖREV BAŞLADI" gibi kısa mesajlar
+    [SerializeField] private GameObject djGorevIsareti;      // DJ'in başındaki "!"
 
     private bool dogruKayitDJde = false;
     private bool sesSistemiHazir = false;
     private bool oyunBitti = false;
+    private bool gorevBasladi = false;
+    private bool ipucuAcik = false;
+    private float bildirimSayaci = 0f;
 
     private void OnEnable()
     {
@@ -53,27 +55,52 @@ public class TimeLoopManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         sonucPaneli.SetActive(false);
+        if (bildirimText != null) bildirimText.text = "";
         HedefleriGuncelle();
     }
 
     private void Update()
     {
-        // R: Döngüyü her an yeniden başlat
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+        if (Keyboard.current != null)
         {
-            DonguyuYenidenBaslat();
-            return;
+            // R: Döngüyü her an yeniden başlat
+            if (Keyboard.current.rKey.wasPressedThisFrame)
+            {
+                DonguyuYenidenBaslat();
+                return;
+            }
+
+            // H: İpucunu aç / kapat
+            if (Keyboard.current.hKey.wasPressedThisFrame)
+            {
+                ipucuAcik = !ipucuAcik;
+                HedefleriGuncelle();
+            }
         }
+
+        BildirimGuncelle();
 
         if (oyunBitti || GameClock.Instance == null) return;
 
-
-        // Görev henüz başlamadıysa (serbest keşif) sayaç yerine yönlendirme göster
+        // Serbest keşif: saat durmuş
         if (!GameClock.Instance.Calisiyor)
         {
-            sureText.text = "DJ ile konuş";
-            sureText.color = Color.white;
+            sureText.text = "—:—";
+            sureText.color = new Color(1f, 1f, 1f, 0.5f);
+            if (djGorevIsareti != null) djGorevIsareti.SetActive(true);
             return;
+        }
+
+        // Saat ilk kez çalışmaya başladı: görev başladı
+        if (!gorevBasladi)
+        {
+            gorevBasladi = true;
+            if (djGorevIsareti != null) djGorevIsareti.SetActive(false);
+
+            if (DonguSayisi == 1) Bildir("GÖREV BAŞLADI · " + donguSuresi + " saniye");
+            else Bildir("DÖNGÜ " + DonguSayisi + " · Zaman geri alındı");
+
+            HedefleriGuncelle();
         }
 
         float kalan = Mathf.Max(0f, donguSuresi - GameClock.Instance.Zaman);
@@ -117,6 +144,12 @@ public class TimeLoopManager : MonoBehaviour
         }
     }
 
+    // Güvenlik ağı: Oyuncu haritanın dışına düşerse
+    public void OyuncuDustu()
+    {
+        Bitir(false, "Pasajın dışına düştün.\nZamanı geri sarıp tekrar dene.");
+    }
+
     private void KazanmaKontrol()
     {
         if (dogruKayitDJde && sesSistemiHazir)
@@ -125,12 +158,53 @@ public class TimeLoopManager : MonoBehaviour
         }
     }
 
+    // Sol üstteki görev paneli
     private void HedefleriGuncelle()
     {
-        hedefText.text =
-            "DÖNGÜ " + DonguSayisi + "\n" +
-                        (dogruKayitDJde ? "[x] " : "[  ] ") + "Afişteki kayıt DJ'e ulaşsın\n" +
-            (sesSistemiHazir ? "[x] " : "[  ] ") + "Ses sistemi hazır";
+        string metin = "<size=70%><color=#CB914C>DÖNGÜ " + DonguSayisi + " · MEVCUT GÖREV</color></size>\n";
+        string ipucu;
+
+        bool saatCalisiyor = GameClock.Instance != null && GameClock.Instance.Calisiyor;
+
+        if (!gorevBasladi && !saatCalisiyor)
+        {
+            metin += "<b>DJ ile konuş</b>\n<size=80%>Etkinlik hazırlıkları hakkında bilgi al.</size>";
+            ipucu = "DJ müzik dükkânında, başının üstünde ! işareti var.";
+        }
+        else
+        {
+            metin += "<b>Etkinliği zamanında başlat</b>\n<size=85%>" +
+                (dogruKayitDJde ? "<color=#7CFF9E>[x]</color> " : "[  ] ") + "Afişteki kayıt DJ'e ulaşsın\n" +
+                (sesSistemiHazir ? "<color=#7CFF9E>[x]</color> " : "[  ] ") + "Teknisyen kablosunu alsın</size>";
+
+            if (!dogruKayitDJde)
+                ipucu = "Afişteki tarihe bak. Kurye, tezgâhtaki teslimat noktasında ne varsa onu götürür.";
+            else
+                ipucu = "Kablo tamirci tezgâhında. Teknisyen sahne ile tamirci arasında dolaşıyor.";
+        }
+
+        if (ipucuAcik)
+            metin += "\n\n<size=75%><color=#E7C98A>İpucu: " + ipucu + "</color></size>";
+        else
+            metin += "\n\n<size=65%><color=#8A7A68>[H] İpucu</color></size>";
+
+        hedefText.text = metin;
+    }
+
+    // Ekranın üstünde kısa süreli mesaj
+    private void Bildir(string mesaj)
+    {
+        if (bildirimText == null) return;
+        bildirimText.text = mesaj;
+        bildirimSayaci = 2.5f;
+    }
+
+    private void BildirimGuncelle()
+    {
+        if (bildirimText == null || bildirimSayaci <= 0f) return;
+
+        bildirimSayaci -= Time.unscaledDeltaTime;
+        if (bildirimSayaci <= 0f) bildirimText.text = "";
     }
 
     private void Bitir(bool kazandi, string mesaj)

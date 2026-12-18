@@ -8,6 +8,7 @@ public class NPCCourier : MonoBehaviour
     [SerializeField] private Transform alisNoktasi;        // Buraya varınca çevresindeki eşyayı alır
     [SerializeField] private string[] alinacakEsyalar;      // Hangi eşyaları alabilir
     [SerializeField] private float aramaYaricapi = 2.5f;
+    [SerializeField] private PlacementSlot alisSlotu;       // Atanırsa sadece buradaki eşyayı alır
 
     [Header("Teslim etme")]
     [SerializeField] private Transform teslimNoktasi;       // Buraya varınca teslim etmeye çalışır
@@ -19,6 +20,7 @@ public class NPCCourier : MonoBehaviour
     private NPCRoutine rutin;
     private CarryableObject tasinanEsya;
     private bool teslimNoktasinda = false;
+    private bool alisNoktasinda = false;
 
     private void Awake()
     {
@@ -41,12 +43,34 @@ public class NPCCourier : MonoBehaviour
     {
         if (npc != rutin) return; // Başka bir NPC'nin varışı, bizi ilgilendirmez
 
-        if (yer == alisNoktasi) EsyaAl();
+        if (yer == alisNoktasi)
+        {
+            alisNoktasinda = true;
+            EsyaAl();
+        }
         else if (yer == teslimNoktasi) teslimNoktasinda = true;
     }
 
     private void EsyaAl()
     {
+        // Teslimat noktası atanmışsa sadece oradaki eşyaya bak
+        if (alisSlotu != null)
+        {
+            CarryableObject e = alisSlotu.Icerik;
+
+            if (e != null && AlabilirMi(e))
+            {
+                tasinanEsya = e;
+                e.Tut(tutmaNoktasi);
+                Debug.Log(rutin.NpcAdi + " teslimat noktasından aldı: " + e.EsyaAdi);
+            }
+            else
+            {
+                Debug.Log(rutin.NpcAdi + " teslimat noktasında alınacak bir şey bulamadı.");
+            }
+            return;
+        }
+
         Collider[] yakindakiler = Physics.OverlapSphere(alisNoktasi.position, aramaYaricapi);
 
         foreach (Collider c in yakindakiler)
@@ -75,6 +99,20 @@ public class NPCCourier : MonoBehaviour
 
     private void Update()
     {
+        // Dükkândayken eli boşsa, yola çıkana kadar teslimat noktasını kontrol etmeye devam et
+        if (alisNoktasinda)
+        {
+            if (rutin.MevcutHedef != alisNoktasi)
+            {
+                alisNoktasinda = false; // Yola çıktı
+            }
+            else if (tasinanEsya == null && alisSlotu != null &&
+                     alisSlotu.Icerik != null && AlabilirMi(alisSlotu.Icerik))
+            {
+                EsyaAl();
+            }
+        }
+
         // Teslim noktasındaysa ve elinde eşya varsa, alıcı yaklaşınca teslim et
         if (!teslimNoktasinda || tasinanEsya == null || teslimAlacakKisi == null) return;
 

@@ -30,7 +30,14 @@ public class InteractionPrompt : MonoBehaviour
             Inspectable elindeki = etkilesim.TasinanEsya.GetComponent<Inspectable>();
             string etiket = elindeki != null ? elindeki.Etiket : etkilesim.TasinanEsya.EsyaAdi;
 
-            ipucuText.text = "Elinde: " + etiket + "\n<size=70%>[F] Bırak    [E] Teslim et</size>";
+            PlacementSlot slot = PlacementSlot.EnYakinBos(transform.position, 1.8f);
+            string fTusu = slot != null ? "[F] Yerleştir: " + slot.Etiket : "[F] Bırak";
+
+            // [E] sadece yakındaki biri bu eşyayı gerçekten kabul ediyorsa görünsün
+            ItemReceiver alici = EnYakinAlici(etkilesim.TasinanEsya);
+            string eTusu = alici != null ? "    [E] Teslim et: " + alici.Rutin.NpcAdi : "";
+
+            ipucuText.text = "Elinde: " + etiket + "\n<size=70%>" + fTusu + eTusu + "</size>";
             return;
         }
 
@@ -75,4 +82,14 @@ public class InteractionPrompt : MonoBehaviour
 
         return enYakin;
     }
+    private ItemReceiver EnYakinAlici(CarryableObject esya)
+    {
+        foreach (Collider c in Physics.OverlapSphere(transform.position, mesafe))
+        {
+            ItemReceiver a = c.GetComponent<ItemReceiver>();
+            if (a != null && a.KabulEderMi(esya)) return a;
+        }
+        return null;
+    }
+
 }

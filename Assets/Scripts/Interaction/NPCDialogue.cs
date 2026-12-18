@@ -8,6 +8,9 @@ public class NPCDialogue : MonoBehaviour
     [SerializeField] private string[] satirlar;
     [SerializeField] private bool gorevBaslatir = false;
 
+    [TextArea(1, 3)]
+    [SerializeField] private string gorevSirasindaSatir; // Görev başladıktan sonra konuşulunca söylenecek tek cümle
+
     private NPCRoutine rutin;
 
     private void Awake()
@@ -17,6 +20,16 @@ public class NPCDialogue : MonoBehaviour
 
     public void Konus()
     {
+        // Görev zaten başladıysa başlangıç konuşmasını tekrarlama, kısa bir hatırlatma yap
+        if (gorevBaslatir && GameClock.Instance != null && GameClock.Instance.Calisiyor)
+        {
+            if (!string.IsNullOrEmpty(gorevSirasindaSatir))
+            {
+                DialogueUI.Instance.Baslat(rutin.NpcAdi, new string[] { gorevSirasindaSatir }, null);
+            }
+            return;
+        }
+
         DialogueUI.Instance.Baslat(rutin.NpcAdi, satirlar, KonusmaBitti);
     }
 

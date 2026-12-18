@@ -27,6 +27,7 @@ public class PlayerTalk : MonoBehaviour
             return;
         }
 
+        if (Time.frameCount == etkilesim.SonTeslimKaresi) return; // Bu E basışı teslim için kullanıldı
         if (etkilesim.TasinanEsya != null) return; // Elinde eşya varken E teslim içindir
 
         NPCDialogue npc = EnYakinKonusulabilir();
