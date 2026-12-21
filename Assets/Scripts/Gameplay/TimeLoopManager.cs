@@ -310,12 +310,15 @@ public class TimeLoopManager : MonoBehaviour
         Debug.Log((kazandi ? "KAZANDIN: " : "KAYBETTİN: ") + mesaj);
     }
 
-    // Ana menüye dön: döngü sayacını sıfırla, açılış ekranı tekrar görünsün
+    // Ana menüye dön: döngü sayacını sıfırla. Menü sahnesi build listesinde yoksa bu sahneyi baştan yükle.
     public void AnaMenuyeDon()
     {
         DonguSayisi = 1;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        if (Application.CanStreamedLevelBeLoaded("00_MainMenu"))
+            SceneManager.LoadScene("00_MainMenu");
+        else
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void DonguyuYenidenBaslat()

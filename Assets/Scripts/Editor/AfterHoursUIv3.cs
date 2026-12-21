@@ -3,6 +3,9 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Editör aracı: Sanat Yönetimi v2'ye göre yeni arayüz parçalarını sahneye kurar.
@@ -246,6 +249,171 @@ public static class AfterHoursUIv3
         AssetDatabase.CreateAsset(m, yol);
         AssetDatabase.SaveAssets();
         return m;
+    }
+
+    // =====================================================================
+    // 3) ANA MENÜ (00_MainMenu sahnesinde çalıştır)
+    // =====================================================================
+    [MenuItem("AfterHours/v3/3 · Ana Menü (00_MainMenu sahnesinde)")]
+    public static void AnaMenuKur()
+    {
+        Scene sahne = SceneManager.GetActiveScene();
+        if (sahne.name != "00_MainMenu")
+        {
+            Uyari("Önce 00_MainMenu sahnesini aç. (Şu an açık: " + sahne.name + ")");
+            return;
+        }
+
+        baslikFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/BarlowCondensed-Bold SDF.asset");
+        metinFont  = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/IBMPlexMono-Regular SDF.asset");
+        if (baslikFont == null || metinFont == null) { Uyari("Font assetleri bulunamadı."); return; }
+        Material metinMat  = OkunurMateryal(metinFont, "Assets/Fonts/IBMPlexMono-Regular SDF HUD.mat");
+        Material baslikMat = OkunurMateryal(baslikFont, "Assets/Fonts/BarlowCondensed-Bold SDF HUD.mat");
+
+        Sprite arkaplan = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/ArtUI/01_MainMenu_Background.png");
+        if (arkaplan == null)
+        {
+            Uyari("Assets/ArtUI/01_MainMenu_Background.png Sprite olarak bulunamadı.\nTexture Type: Sprite (2D and UI), Sprite Mode: Single olmalı.");
+            return;
+        }
+
+        // Eski menü varsa sil
+        GameObject eski = GameObject.Find("MenuCanvas");
+        if (eski != null)
+        {
+            if (!EditorUtility.DisplayDialog("AfterHours v3", "MenuCanvas zaten var. Silip yeniden kurulsun mu?", "Evet", "Vazgeç")) return;
+            Undo.DestroyObjectImmediate(eski);
+        }
+
+        // Kamera: düz koyu zemin
+        Camera kam = Camera.main;
+        if (kam != null)
+        {
+            Undo.RecordObject(kam, "Menü");
+            kam.clearFlags = CameraClearFlags.SolidColor;
+            kam.backgroundColor = ZEMIN;
+        }
+
+        // EventSystem (yeni Input System modülüyle)
+        if (Object.FindAnyObjectByType<EventSystem>() == null)
+        {
+            GameObject es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            Undo.RegisterCreatedObjectUndo(es, "EventSystem");
+        }
+
+        // Canvas
+        GameObject cgo = new GameObject("MenuCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        cgo.layer = LayerMask.NameToLayer("UI");
+        Canvas canvas = cgo.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler sc = cgo.GetComponent<CanvasScaler>();
+        sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        sc.referenceResolution = new Vector2(1920, 1080);
+        sc.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        sc.matchWidthOrHeight = 0.5f;
+        RectTransform kok = (RectTransform)cgo.transform;
+
+        // Arka plan (görselin oranı 16:9'a çok yakın; tam ekrana yayılır)
+        Image bg = Img("Arkaplan", kok, 0, 0, 1920, 1080, Color.white, false);
+        TamEkran(bg.rectTransform);
+        bg.sprite = arkaplan;
+        bg.preserveAspect = false;
+
+        // Metin alanı için solda hafif koyuluk
+        Img("SolKoyuluk", kok, 0, 0, 820, 1080, Hex(0x100D0B, 70), false);
+
+        TextMeshProUGUI tarih = Yazi("Tarih", kok, 92, 176, 510, 35, "13.12.2004", metinFont, 26, CRT);
+        tarih.fontSharedMaterial = metinMat;
+        tarih.characterSpacing = 12f;
+        TextMeshProUGUI baslik = Yazi("Baslik", kok, 86, 239, 700, 132, "AFTER HOURS", baslikFont, 110, KREM);
+        baslik.fontSharedMaterial = baslikMat;
+        Img("BaslikCizgisi", kok, 92, 378, 550, 3, AMBER, false);
+
+        // Seçim çizgisi (MainMenu scripti seçili satıra kaydırır)
+        Image cizgi = Img("SecimCizgisi", kok, 92, 478, 5, 54, AMBER, false);
+
+        Button basla = MenuButonu("Basla", kok, 125, 478, "Hikâyeye başla", metinMat);
+        Button cikis = MenuButonu("Cikis", kok, 125, 552, "Çıkış", metinMat);
+        basla.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = cikis, selectOnUp = cikis };
+        cikis.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = basla, selectOnDown = basla };
+
+        TextMeshProUGUI kontrol = Yazi("Kontroller", kok, 92, 982, 700, 32,
+            "<color=#E7D6B5>[Enter]</color> Seç    <color=#E7D6B5>[↑ ↓]</color> Gez", metinFont, 20, IKINCIL);
+        kontrol.fontSharedMaterial = metinMat;
+
+        // Karartma perdesi (en üstte)
+        Image perde = Img("Karartma", kok, 0, 0, 1920, 1080, ZEMIN, false);
+        TamEkran(perde.rectTransform);
+        CanvasGroup cg = perde.gameObject.AddComponent<CanvasGroup>();
+        cg.alpha = 0f;
+        cg.blocksRaycasts = false;
+        cg.interactable = false;
+
+        // Script
+        MainMenu mm = cgo.AddComponent<MainMenu>();
+        SerializedObject so = new SerializedObject(mm);
+        so.FindProperty("baslaButonu").objectReferenceValue = basla;
+        so.FindProperty("cikisButonu").objectReferenceValue = cikis;
+        so.FindProperty("secimCizgisi").objectReferenceValue = cizgi.rectTransform;
+        so.FindProperty("karartma").objectReferenceValue = cg;
+        so.ApplyModifiedProperties();
+
+        Undo.RegisterCreatedObjectUndo(cgo, "Ana Menü");
+
+        // Build listesi: 00_MainMenu en başta
+        string rapor = BuildListesiniAyarla(sahne.path);
+
+        EditorSceneManager.MarkSceneDirty(sahne);
+        Selection.activeGameObject = cgo;
+        EditorUtility.DisplayDialog("AfterHours v3", "Ana menü kuruldu.\n" + rapor + "\n\nKaydetmeyi unutma: Ctrl+S", "Tamam");
+    }
+
+    static Button MenuButonu(string ad, Transform parent, float x, float y, string metin, Material mat)
+    {
+        RectTransform rt = Yeni(ad, parent);
+        SolUst(rt, x, y, 510, 56);
+        Image zemin = rt.gameObject.AddComponent<Image>();
+        zemin.color = new Color(0, 0, 0, 0); // Görünmez ama tıklanabilir
+
+        RectTransform yr = Yeni("Yazi", rt);
+        TamEkran(yr);
+        TextMeshProUGUI t = yr.gameObject.AddComponent<TextMeshProUGUI>();
+        t.font = metinFont;
+        t.fontSharedMaterial = mat;
+        t.text = metin;
+        t.fontSize = 36;
+        t.color = KREM;
+        t.raycastTarget = false;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.alignment = TextAlignmentOptions.MidlineLeft;
+
+        Button b = rt.gameObject.AddComponent<Button>();
+        b.targetGraphic = t;
+        ColorBlock cb = b.colors;
+        cb.normalColor      = new Color(0.69f, 0.68f, 0.70f); // ≈ #9F927F
+        cb.highlightedColor = Color.white;                     // krem
+        cb.selectedColor    = Color.white;
+        cb.pressedColor     = new Color(0.88f, 0.68f, 0.42f); // ≈ amber
+        cb.colorMultiplier  = 1f;
+        cb.fadeDuration     = 0.08f;
+        b.colors = cb;
+
+        rt.gameObject.AddComponent<HoverSelect>();
+        return b;
+    }
+
+    static string BuildListesiniAyarla(string menuYolu)
+    {
+        var liste = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+        liste.RemoveAll(s => s.path == menuYolu);
+        liste.Insert(0, new EditorBuildSettingsScene(menuYolu, true));
+        if (!liste.Exists(s => s.path == "Assets/Scenes/Level_SonYayin.unity"))
+            liste.Add(new EditorBuildSettingsScene("Assets/Scenes/Level_SonYayin.unity", true));
+        EditorBuildSettings.scenes = liste.ToArray();
+
+        string r = "Build listesi:";
+        for (int i = 0; i < liste.Count; i++) r += "\n  " + i + ": " + System.IO.Path.GetFileNameWithoutExtension(liste[i].path);
+        return r;
     }
 
     // LoopLog'u ekler ve kurallarını sahnedeki isimlerle doldurur
