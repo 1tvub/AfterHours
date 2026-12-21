@@ -36,6 +36,7 @@ public class LoopLog : MonoBehaviour
     [SerializeField] private EsyaAdi[] esyaAdlari;
 
     private readonly List<Olay> olaylar = new List<Olay>();
+    private Olay? bitis; // Döngünün sonucu ("Yayın başladı.") — her zaman listenin en sonunda gösterilir
 
     private void Awake()
     {
@@ -64,11 +65,22 @@ public class LoopLog : MonoBehaviour
         Debug.Log("[Döngü Kaydı] " + ZamanYazisi(t) + "  " + metin);
     }
 
-    // Son n olayı eskiden yeniye sırayla döndürür
+    // Döngünün bitiş satırı. Aynı karede gelen başka olaylar olsa bile listenin sonunda kalır.
+    public void BitisEkle(string metin)
+    {
+        float t = GameClock.Instance != null ? GameClock.Instance.Zaman : 0f;
+        bitis = new Olay { zaman = t, metin = metin };
+        Debug.Log("[Döngü Kaydı] " + ZamanYazisi(t) + "  " + metin + " (bitiş)");
+    }
+
+    // Son n olayı eskiden yeniye sırayla döndürür (bitiş satırı varsa en sonda)
     public List<Olay> SonOlaylar(int n)
     {
-        int bas = Mathf.Max(0, olaylar.Count - n);
-        return olaylar.GetRange(bas, olaylar.Count - bas);
+        List<Olay> tum = new List<Olay>(olaylar);
+        if (bitis.HasValue) tum.Add(bitis.Value);
+
+        int bas = Mathf.Max(0, tum.Count - n);
+        return tum.GetRange(bas, tum.Count - bas);
     }
 
     public static string ZamanYazisi(float saniye)

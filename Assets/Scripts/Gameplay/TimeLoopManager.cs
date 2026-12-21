@@ -231,7 +231,7 @@ public class TimeLoopManager : MonoBehaviour
         Time.timeScale = 0f; // Her şeyi dondur
 
         // Döngü Kaydı'na son satırı ekle (ör. "Süre doldu.")
-        if (kayitSatiri != null && LoopLog.Instance != null) LoopLog.Instance.Ekle(kayitSatiri);
+        if (kayitSatiri != null && LoopLog.Instance != null) LoopLog.Instance.BitisEkle(kayitSatiri);
 
         // Yeni sonuç ekranı bağlıysa onu kullan
         if (sonucEkrani != null)
