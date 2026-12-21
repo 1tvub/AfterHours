@@ -31,6 +31,7 @@ public class TimeLoopManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI sonucText;
     [SerializeField] private TextMeshProUGUI bildirimText;   // "GÖREV BAŞLADI" gibi kısa mesajlar
     [SerializeField] private GameObject djGorevIsareti;      // DJ'in başındaki "!"
+    [SerializeField] private ResultScreen sonucEkrani;       // Yeni sonuç ekranı (boşsa eski SonucPaneli kullanılır)
 
     private bool dogruKayitDJde = false;
     private bool sesSistemiHazir = false;
@@ -54,7 +55,7 @@ public class TimeLoopManager : MonoBehaviour
     private void Start()
     {
         Time.timeScale = 1f;
-        sonucPaneli.SetActive(false);
+        if (sonucPaneli != null) sonucPaneli.SetActive(false);
         if (bildirimText != null) bildirimText.text = "";
         HedefleriGuncelle();
     }
@@ -126,7 +127,7 @@ public class TimeLoopManager : MonoBehaviour
 
         if (kalan <= 0f)
         {
-            Bitir(false, "Saat doldu, sahne sessiz kaldı.\nHazırlıklar yetişmedi.");
+            Bitir(false, "Saat doldu, sahne sessiz kaldı.\nHazırlıklar yetişmedi.", "Süre doldu.");
         }
     }
 
@@ -161,14 +162,14 @@ public class TimeLoopManager : MonoBehaviour
     // Güvenlik ağı: Oyuncu haritanın dışına düşerse
     public void OyuncuDustu()
     {
-        Bitir(false, "Pasajın dışına düştün.\nZamanı geri sarıp tekrar dene.");
+        Bitir(false, "Pasajın dışına düştün.\nZamanı geri sarıp tekrar dene.", "Pasajın dışına düştün.");
     }
 
     private void KazanmaKontrol()
     {
         if (dogruKayitDJde && sesSistemiHazir)
         {
-            Bitir(true, "Yayın başladı. Pasajda doğru kayıt çalıyor.\nAma DJ afişe bakıp bir an duraksadı...");
+            Bitir(true, "Yayın başladı. Pasajda doğru kayıt çalıyor.\nAma DJ afişe bakıp bir an duraksadı...", "Yayın başladı.");
         }
     }
 
@@ -221,13 +222,26 @@ public class TimeLoopManager : MonoBehaviour
         if (bildirimSayaci <= 0f) bildirimText.text = "";
     }
 
-    private void Bitir(bool kazandi, string mesaj)
+    private void Bitir(bool kazandi, string mesaj, string kayitSatiri = null)
     {
         if (oyunBitti) return;
         oyunBitti = true;
 
         GameClock.Instance.Durdur();
         Time.timeScale = 0f; // Her şeyi dondur
+
+        // Döngü Kaydı'na son satırı ekle (ör. "Süre doldu.")
+        if (kayitSatiri != null && LoopLog.Instance != null) LoopLog.Instance.Ekle(kayitSatiri);
+
+        // Yeni sonuç ekranı bağlıysa onu kullan
+        if (sonucEkrani != null)
+        {
+            sonucEkrani.Goster(kazandi, mesaj,
+                dogruKayitDJde, "Afişteki kayıt DJ'e ulaştı",
+                sesSistemiHazir, "Teknisyen kablosunu aldı");
+            Debug.Log((kazandi ? "KAZANDIN: " : "KAYBETTİN: ") + mesaj);
+            return;
+        }
 
         string baslik = kazandi
             ? "<color=#E7C98A>GÜN 1 TAMAMLANDI</color>"
@@ -243,7 +257,15 @@ public class TimeLoopManager : MonoBehaviour
         Debug.Log((kazandi ? "KAZANDIN: " : "KAYBETTİN: ") + mesaj);
     }
 
-    private void DonguyuYenidenBaslat()
+    // Ana menüye dön: döngü sayacını sıfırla, açılış ekranı tekrar görünsün
+    public void AnaMenuyeDon()
+    {
+        DonguSayisi = 1;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void DonguyuYenidenBaslat()
     {
         DonguSayisi++;
         Time.timeScale = 1f;

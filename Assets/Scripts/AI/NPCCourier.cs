@@ -63,6 +63,7 @@ public class NPCCourier : MonoBehaviour
                 tasinanEsya = e;
                 e.Tut(tutmaNoktasi);
                 Debug.Log(rutin.NpcAdi + " teslimat noktasından aldı: " + e.EsyaAdi);
+                GameEvents.RaiseNPCPickedUp(rutin, e);
             }
             else
             {
@@ -82,6 +83,7 @@ public class NPCCourier : MonoBehaviour
             tasinanEsya = esya;
             esya.Tut(tutmaNoktasi);
             Debug.Log(rutin.NpcAdi + " aldı: " + esya.EsyaAdi);
+            GameEvents.RaiseNPCPickedUp(rutin, esya);
             return;
         }
 
