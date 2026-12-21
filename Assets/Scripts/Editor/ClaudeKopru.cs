@@ -117,6 +117,10 @@ public static class ClaudeKopru
                 DialogueUI.Instance.Ilerle();
                 Yaz("e");
                 break;
+            case "introe":
+                IntroSinematik.DisaridanIlerle = true;
+                Yaz("introe");
+                break;
             case "stop":
                 EditorApplication.isPlaying = false;
                 Yaz("stop");
