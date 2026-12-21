@@ -281,7 +281,7 @@ public static class AfterHoursUIv3
         GameObject eski = GameObject.Find("MenuCanvas");
         if (eski != null)
         {
-            if (!EditorUtility.DisplayDialog("AfterHours v3", "MenuCanvas zaten var. Silip yeniden kurulsun mu?", "Evet", "Vazgeç")) return;
+            if (!Dlg("AfterHours v3", "MenuCanvas zaten var. Silip yeniden kurulsun mu?", "Evet", "Vazgeç")) return;
             Undo.DestroyObjectImmediate(eski);
         }
 
@@ -365,7 +365,7 @@ public static class AfterHoursUIv3
 
         EditorSceneManager.MarkSceneDirty(sahne);
         Selection.activeGameObject = cgo;
-        EditorUtility.DisplayDialog("AfterHours v3", "Ana menü kuruldu.\n" + rapor + "\n\nKaydetmeyi unutma: Ctrl+S", "Tamam");
+        Dlg("AfterHours v3", "Ana menü kuruldu.\n" + rapor + "\n\nKaydetmeyi unutma: Ctrl+S", "Tamam");
     }
 
     static Button MenuButonu(string ad, Transform parent, float x, float y, string metin, Material mat)
@@ -486,7 +486,7 @@ public static class AfterHoursUIv3
         Transform eski = canvas.transform.Find(ad);
         if (eski != null)
         {
-            if (!EditorUtility.DisplayDialog("AfterHours v3", ad + " zaten var. Silip yeniden kurulsun mu?", "Evet", "Vazgeç"))
+            if (!Dlg("AfterHours v3", ad + " zaten var. Silip yeniden kurulsun mu?", "Evet", "Vazgeç"))
                 return null;
             Undo.DestroyObjectImmediate(eski.gameObject);
         }
@@ -501,10 +501,16 @@ public static class AfterHoursUIv3
         Undo.RegisterCreatedObjectUndo(kok.gameObject, kok.name);
         EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
         Selection.activeGameObject = kok.gameObject;
-        EditorUtility.DisplayDialog("AfterHours v3", mesaj, "Tamam");
+        Dlg("AfterHours v3", mesaj, "Tamam");
     }
 
-    static void Uyari(string m) => EditorUtility.DisplayDialog("AfterHours v3", m, "Tamam");
+    static void Uyari(string m) => Dlg("AfterHours v3", m, "Tamam");
+
+    static bool Dlg(string t, string m, string ok, string iptal = null)
+    {
+        if (ClaudeKopru.Otomatik) { ClaudeKopru.Yaz(m.Replace("\n", " | ")); return true; }
+        return iptal == null ? EditorUtility.DisplayDialog(t, m, ok) : EditorUtility.DisplayDialog(t, m, ok, iptal);
+    }
 
     static Color Hex(int rgb, int a) =>
         new Color32((byte)((rgb >> 16) & 255), (byte)((rgb >> 8) & 255), (byte)(rgb & 255), (byte)a);

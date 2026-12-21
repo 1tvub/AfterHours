@@ -98,7 +98,7 @@ public class TimeLoopManager : MonoBehaviour
                 if (djGorevIsareti != null) djGorevIsareti.SetActive(false);
                 if (bildirimText != null)
                 {
-                    bildirimText.text = "ZAMAN GERİ ALINDI · DÖNGÜ " + DonguSayisi +
+                    bildirimText.text = "KASET BAŞA SARILDI · DÖNGÜ " + DonguSayisi +
                                         "\n<size=220%>" + Mathf.CeilToInt(GameClock.Instance.GeriSayim) + "</size>";
                 }
             }
@@ -132,7 +132,7 @@ public class TimeLoopManager : MonoBehaviour
 
         if (kalan <= 0f)
         {
-            Bitir(false, "Saat doldu, sahne sessiz kaldı.\nHazırlıklar yetişmedi.", "Süre doldu.");
+            Bitir(false, "Gece yarısı geldi, sahne sessiz kaldı.\nKaseti geri sar ve tekrar dene.", "Süre doldu.");
         }
     }
 
@@ -149,7 +149,7 @@ public class TimeLoopManager : MonoBehaviour
         }
         else
         {
-            Bitir(false, "Sahnede dünün kaydı çalıyor.\nKimse fark etmedi. Ama sen ettin.");
+            Bitir(false, "Hoparlörlerden dünkü prova yükseldi.\nKimse fark etmedi. Ama sen ettin.");
         }
     }
 
@@ -167,14 +167,14 @@ public class TimeLoopManager : MonoBehaviour
     // Güvenlik ağı: Oyuncu haritanın dışına düşerse
     public void OyuncuDustu()
     {
-        Bitir(false, "Pasajın dışına düştün.\nZamanı geri sarıp tekrar dene.", "Pasajın dışına düştün.");
+        Bitir(false, "Pasajın dışına düştün.\nKaseti geri sar ve tekrar dene.", "Pasajın dışına düştün.");
     }
 
     private void KazanmaKontrol()
     {
         if (dogruKayitDJde && sesSistemiHazir)
         {
-            Bitir(true, "Yayın başladı. Pasajda doğru kayıt çalıyor.\nAma DJ afişe bakıp bir an duraksadı...", "Yayın başladı.");
+            Bitir(true, "Son yayın başladı. Pasajda doğru kayıt çalıyor.\nDJ afişe bakıp bir an duraksadı...", "Son yayın başladı.");
         }
     }
 
@@ -210,17 +210,17 @@ public class TimeLoopManager : MonoBehaviour
             string yeniIpucu;
             if (!gorevBasladi && !saatCalisiyor && DonguSayisi == 1)
             {
-                yeni = "<size=110%>DJ ile konuş</size>\n<color=#9F927F>Etkinlik hazırlıkları hakkında bilgi al.</color>";
+                yeni = "<size=110%>DJ ile konuş</size>\n<color=#9F927F>Gecenin hazırlıklarını öğren.</color>";
                 yeniIpucu = "DJ müzik dükkânında, başının üstünde ! işareti var.";
             }
             else
             {
-                yeni = "<size=110%>Yayını zamanında başlat</size>\n\n" +
+                yeni = "<size=110%>Son yayını zamanında başlat</size>\n\n" +
                        HedefSatiri(dogruKayitDJde, "Afişteki kayıt DJ'e ulaşsın") + "\n" +
-                       HedefSatiri(sesSistemiHazir, "Teknisyen kablosunu alsın");
+                       HedefSatiri(sesSistemiHazir, "Usta kablosunu alsın");
                 yeniIpucu = !dogruKayitDJde
                     ? "Afişteki tarihe bak. Kurye, tezgâhtaki teslimat noktasında ne varsa onu götürür."
-                    : "Kablo tamirci tezgâhında. Teknisyen sahne ile tamirci arasında dolaşıyor.";
+                    : "Kablo, ustanın tezgâhında. Usta sahne ile dükkânı arasında gidip geliyor; kabloyu ona sen götür.";
             }
 
             yeni += ipucuAcik
@@ -236,19 +236,19 @@ public class TimeLoopManager : MonoBehaviour
 
         if (!gorevBasladi && !saatCalisiyor && DonguSayisi == 1)
         {
-            metin += "<b>DJ ile konuş</b>\n<size=80%>Etkinlik hazırlıkları hakkında bilgi al.</size>";
+            metin += "<b>DJ ile konuş</b>\n<size=80%>Gecenin hazırlıklarını öğren.</size>";
             ipucu = "DJ müzik dükkânında, başının üstünde ! işareti var.";
         }
         else
         {
             metin += "<b>Etkinliği zamanında başlat</b>\n<size=85%>" +
                 (dogruKayitDJde ? "<color=#7CFF9E>[x]</color> " : "[  ] ") + "Afişteki kayıt DJ'e ulaşsın\n" +
-                (sesSistemiHazir ? "<color=#7CFF9E>[x]</color> " : "[  ] ") + "Teknisyen kablosunu alsın</size>";
+                (sesSistemiHazir ? "<color=#7CFF9E>[x]</color> " : "[  ] ") + "Usta kablosunu alsın</size>";
 
             if (!dogruKayitDJde)
                 ipucu = "Afişteki tarihe bak. Kurye, tezgâhtaki teslimat noktasında ne varsa onu götürür.";
             else
-                ipucu = "Kablo tamirci tezgâhında. Teknisyen sahne ile tamirci arasında dolaşıyor.";
+                ipucu = "Kablo, ustanın tezgâhında. Usta sahne ile dükkânı arasında gidip geliyor; kabloyu ona sen götür.";
         }
 
         if (ipucuAcik)
@@ -291,7 +291,7 @@ public class TimeLoopManager : MonoBehaviour
         {
             sonucEkrani.Goster(kazandi, mesaj,
                 dogruKayitDJde, "Afişteki kayıt DJ'e ulaştı",
-                sesSistemiHazir, "Teknisyen kablosunu aldı");
+                sesSistemiHazir, "Usta kablosunu aldı");
             Debug.Log((kazandi ? "KAZANDIN: " : "KAYBETTİN: ") + mesaj);
             return;
         }

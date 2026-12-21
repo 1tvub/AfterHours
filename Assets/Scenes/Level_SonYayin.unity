@@ -1587,7 +1587,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Teknisyen
+  m_text: Usta
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 79459efec17a4d00a321bdcc27bbc385, type: 2}
@@ -3480,7 +3480,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &549303519
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4760,6 +4760,7 @@ GameObject:
   - component: {fileID: 961367334}
   - component: {fileID: 961367336}
   - component: {fileID: 961367335}
+  - component: {fileID: 961367337}
   m_Layer: 0
   m_Name: NPC_Kurye
   m_TagString: Untagged
@@ -4943,6 +4944,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inspectable
   etiket: "Kurye \u2014 D\xFCkk\xE2n\u0131n tezg\xE2h\u0131ndaki paketi sahneye g\xF6t\xFCr\xFCr."
+--- !u!114 &961367337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961367328}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1695d30dcc0e6eb4688bab28a4989f01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCDialogue
+  satirlar:
+  - "Teslimat noktas\u0131nda ne varsa onu sahneye g\xF6t\xFCr\xFCyorum. Acelem var!"
+  gorevBaslatir: 0
+  gorevSirasindaSatir: "Teslimat noktas\u0131nda ne varsa onu g\xF6t\xFCr\xFCyorum."
 --- !u!1 &975102010
 GameObject:
   m_ObjectHideFlags: 0
@@ -6444,7 +6461,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d4b4b1d6ea948449a5acb2214da5e8d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inspectable
-  etiket: "CD \u2014 \"Gece Yar\u0131s\u0131 Seti\" \xB7 12.12"
+  etiket: "CD \u2014 \"Gece Yar\u0131s\u0131 Seti\" \xB7 12.12 (prova kayd\u0131)"
 --- !u!1 &1277293525
 GameObject:
   m_ObjectHideFlags: 0
@@ -7165,6 +7182,7 @@ GameObject:
   - component: {fileID: 1404264282}
   - component: {fileID: 1404264288}
   - component: {fileID: 1404264289}
+  - component: {fileID: 1404264290}
   m_Layer: 0
   m_Name: NPC_Teknisyen
   m_TagString: Untagged
@@ -7184,7 +7202,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00b2b62985aa80543a5e89976c2ff16e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPCRoutine
-  npcAdi: Teknisyen
+  npcAdi: Usta
   adimlar:
   - aciklama: "Kablolar\u0131 kontrol ediyor"
     baslamaZamani: 3
@@ -7350,7 +7368,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d4b4b1d6ea948449a5acb2214da5e8d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inspectable
-  etiket: "Teknisyen \u2014 Ses sistemi i\xE7in kablo bekliyor."
+  etiket: "Usta \u2014 Ses sistemi i\xE7in kablosunu bekliyor."
+--- !u!114 &1404264290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1404264281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1695d30dcc0e6eb4688bab28a4989f01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCDialogue
+  satirlar:
+  - "\xC7\u0131rak, sen misin? Ses sistemi kablosuz kald\u0131."
+  - "Kablo benim tezg\xE2hta. Bana getirirsen sahneye takar\u0131m."
+  gorevBaslatir: 0
+  gorevSirasindaSatir: "Kablo tezg\xE2hta, evlat. Getir de takal\u0131m."
 --- !u!1 &1420224779
 GameObject:
   m_ObjectHideFlags: 0
@@ -9357,7 +9392,7 @@ MonoBehaviour:
     metin: "DJ sahneye \xE7\u0131kt\u0131."
   - npc: {fileID: 1404264282}
     yer: {fileID: 888008687}
-    metin: "Teknisyen ses sistemine ula\u015Ft\u0131."
+    metin: "Usta ses sistemine ula\u015Ft\u0131."
   esyaAdlari:
   - kodAdi: DogruCD
     gorunenAd: "Gece Yar\u0131s\u0131 Seti \xB7 13.12"
@@ -10358,7 +10393,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d4b4b1d6ea948449a5acb2214da5e8d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Inspectable
-  etiket: "PASAJ GECES\u0130 \u2014 Bu ak\u015Famki yay\u0131n: \"Gece Yar\u0131s\u0131 Seti\" \xB7 13.12"
+  etiket: "PASAJIN SON GECES\u0130 \u2014 Canl\u0131 yay\u0131n: \"Gece Yar\u0131s\u0131 Seti\" \xB7 13.12"
 --- !u!65 &1810314682
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -10643,12 +10678,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPCDialogue
   satirlar:
-  - "Bu gece pasaj\u0131n ilk m\xFCzik gecesi. Neredeyse her \u015Fey haz\u0131r."
-  - "Kurye kayd\u0131 d\xFCkk\xE2ndan al\u0131p sahneye getirecek."
-  - "\xC7almam\u0131z gereken kay\u0131t afi\u015Fte yaz\u0131yor, bir g\xF6z at. Teknisyen de kablosunu bekliyor."
-  - "Doksan saniye sonra yay\u0131nday\u0131z. Hadi!"
+  - "Geldin mi? \u0130yi. Bu gece pasaj\u0131n son gecesi, yar\u0131n kepenkler iniyor."
+  - "Gece yar\u0131s\u0131 \"Gece Yar\u0131s\u0131 Seti\"ni radyodan canl\u0131 verece\u011Fiz. Son yay\u0131n."
+  - "Kurye kayd\u0131 d\xFCkk\xE2ndan al\u0131p sahneye getirecek. Hangi kay\u0131t oldu\u011Fu afi\u015Fte yaz\u0131yor."
+  - "Ustan da ses sistemi i\xE7in kablosunu bekliyor. Doksan saniye sonra yay\u0131nday\u0131z."
   gorevBaslatir: 1
-  gorevSirasindaSatir: "Kay\u0131t h\xE2l\xE2 elimde de\u011Fil... Afi\u015Fteki tarihi unutma!"
+  gorevSirasindaSatir: "Afi\u015Fteki tarihe bak. Bu gece yanl\u0131\u015F kay\u0131t \xE7almamal\u0131."
 --- !u!1 &1859361112
 GameObject:
   m_ObjectHideFlags: 0
@@ -11833,7 +11868,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1999847666
 MonoBehaviour:
   m_ObjectHideFlags: 0
