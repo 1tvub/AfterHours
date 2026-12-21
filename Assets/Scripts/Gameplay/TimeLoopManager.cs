@@ -35,6 +35,27 @@ public class TimeLoopManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI donguBaslikText;  // Yeni HUD: "DÖNGÜ 02" (boşsa eski görev başlığı kullanılır)
     [SerializeField] private RectTransform sureCubugu;          // Yeni HUD: sayacın altındaki ince çubuk
 
+    [Header("Bölüm ayarları")]
+    [SerializeField] private string gorevBasligi = "Son yayını zamanında başlat";
+    [SerializeField] private string hedef1Yazi = "Afişteki kayıt DJ'e ulaşsın";
+    [SerializeField] private string hedef2Yazi = "Usta kablosunu alsın";
+    [TextArea] [SerializeField] private string ipucu1 = "Afişteki tarihe bak. Kurye, tezgâhtaki teslimat noktasında ne varsa onu götürür.";
+    [TextArea] [SerializeField] private string ipucu2 = "Kablo, ustanın tezgâhında. Usta sahne ile dükkânı arasında gidip geliyor; kabloyu ona sen götür.";
+    [TextArea] [SerializeField] private string kazanmaMesaji = "Son yayın başladı. Pasajda doğru kayıt çalıyor.\nDJ afişe bakıp bir an duraksadı...";
+    [SerializeField] private bool sesDJdenOnceHazirOlmali = false;  // Bölüm 2: DJ sahneye çıktığında ses hazır olmalı
+    [SerializeField] private NPCRoutine djRutin;
+    [SerializeField] private Transform sahneNoktasi;
+    [SerializeField] private string sonrakiSahne = "";            // Kazanınca "Sonraki bölüm" ile açılacak sahne
+
+    public bool SonrakiVar => !string.IsNullOrEmpty(sonrakiSahne) && Application.CanStreamedLevelBeLoaded(sonrakiSahne);
+
+    public void SonrakiBolum()
+    {
+        DonguSayisi = 1;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(sonrakiSahne);
+    }
+
     private bool dogruKayitDJde = false;
     private bool sesSistemiHazir = false;
     private bool oyunBitti = false;
@@ -156,6 +177,13 @@ public class TimeLoopManager : MonoBehaviour
     // Bir NPC bir yere vardığında
     private void VarisOldu(NPCRoutine npc, Transform yer)
     {
+        // Bölüm 2: DJ sahneye çıktığında ses hazır değilse yayın sessiz başlar
+        if (sesDJdenOnceHazirOlmali && npc == djRutin && yer == sahneNoktasi && !sesSistemiHazir)
+        {
+            Bitir(false, "Yayın sessiz başladı.\nUsta yetişemedi; ses sistemi bağlı değildi.", "Yayın sessiz başladı.");
+            return;
+        }
+
         if (npc == teknisyen && yer == sesSistemiNoktasi)
         {
             sesSistemiHazir = true;
@@ -174,7 +202,7 @@ public class TimeLoopManager : MonoBehaviour
     {
         if (dogruKayitDJde && sesSistemiHazir)
         {
-            Bitir(true, "Son yayın başladı. Pasajda doğru kayıt çalıyor.\nDJ afişe bakıp bir an duraksadı...", "Son yayın başladı.");
+            Bitir(true, kazanmaMesaji, "Son yayın başladı.");
         }
     }
 
@@ -215,12 +243,10 @@ public class TimeLoopManager : MonoBehaviour
             }
             else
             {
-                yeni = "<size=110%>Son yayını zamanında başlat</size>\n\n" +
-                       HedefSatiri(dogruKayitDJde, "Afişteki kayıt DJ'e ulaşsın") + "\n" +
-                       HedefSatiri(sesSistemiHazir, "Usta kablosunu alsın");
-                yeniIpucu = !dogruKayitDJde
-                    ? "Afişteki tarihe bak. Kurye, tezgâhtaki teslimat noktasında ne varsa onu götürür."
-                    : "Kablo, ustanın tezgâhında. Usta sahne ile dükkânı arasında gidip geliyor; kabloyu ona sen götür.";
+                yeni = "<size=110%>" + gorevBasligi + "</size>\n\n" +
+                       HedefSatiri(dogruKayitDJde, hedef1Yazi) + "\n" +
+                       HedefSatiri(sesSistemiHazir, hedef2Yazi);
+                yeniIpucu = !dogruKayitDJde ? ipucu1 : ipucu2;
             }
 
             yeni += ipucuAcik
@@ -290,8 +316,8 @@ public class TimeLoopManager : MonoBehaviour
         if (sonucEkrani != null)
         {
             sonucEkrani.Goster(kazandi, mesaj,
-                dogruKayitDJde, "Afişteki kayıt DJ'e ulaştı",
-                sesSistemiHazir, "Usta kablosunu aldı");
+                dogruKayitDJde, hedef1Yazi,
+                sesSistemiHazir, hedef2Yazi);
             Debug.Log((kazandi ? "KAZANDIN: " : "KAYBETTİN: ") + mesaj);
             return;
         }

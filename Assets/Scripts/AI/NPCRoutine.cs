@@ -32,10 +32,29 @@ public class NPCRoutine : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
     }
 
+    private bool konusmaIcinDurdu = false;
+
     private void Update()
     {
         RutinKontrol();
+        KonusmaKontrol();
         VarisKontrol();
+    }
+
+    // Oyuncu bu NPC ile konuşurken NPC yolda durur (oyuncu NPC'yi "oyalayabilir")
+    private void KonusmaKontrol()
+    {
+        bool konusuyor = DialogueUI.Instance != null && DialogueUI.Instance.Acik && DialogueUI.Instance.Konusan == npcAdi;
+        if (konusuyor && yolda && !agent.isStopped)
+        {
+            agent.isStopped = true;
+            konusmaIcinDurdu = true;
+        }
+        else if (!konusuyor && konusmaIcinDurdu)
+        {
+            agent.isStopped = false;
+            konusmaIcinDurdu = false;
+        }
     }
 
     // Sıradaki adımın saati geldi mi?

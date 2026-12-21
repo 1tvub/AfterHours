@@ -36,6 +36,7 @@ public class DialogueUI : MonoBehaviour
     private bool yaziliyor;
 
     public bool Acik => panel.activeSelf;
+    public string Konusan { get; private set; }   // Şu an konuşan NPC (konuşurken NPC yürümez)
 
     private void Awake()
     {
@@ -60,6 +61,7 @@ public class DialogueUI : MonoBehaviour
         index = 0;
         bitinceYapilacak = bitince;
         isimText.text = konusan;
+        Konusan = konusan;
 
         // Sinematik görsel varsa tam ekran göster, portreyi gizle
         bool sinematikVar = sinematik != null && sinematikImage != null;

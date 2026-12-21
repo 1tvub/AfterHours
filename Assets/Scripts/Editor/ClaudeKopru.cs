@@ -121,6 +121,14 @@ public static class ClaudeKopru
                 IntroSinematik.DisaridanIlerle = true;
                 Yaz("introe");
                 break;
+            case "move":
+            {
+                string[] pa = arg.Split(' ');
+                var ci = System.Globalization.CultureInfo.InvariantCulture;
+                GameObject.Find(pa[0]).transform.position = new Vector3(float.Parse(pa[1], ci), float.Parse(pa[2], ci), float.Parse(pa[3], ci));
+                Yaz("move " + arg);
+                break;
+            }
             case "stop":
                 EditorApplication.isPlaying = false;
                 Yaz("stop");

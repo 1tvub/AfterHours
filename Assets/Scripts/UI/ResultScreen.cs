@@ -23,6 +23,7 @@ public class ResultScreen : MonoBehaviour
     [SerializeField] private Button tekrarButonu;
     [SerializeField] private TextMeshProUGUI tekrarYazisi;
     [SerializeField] private Button anaMenuButonu;
+    [SerializeField] private Button sonrakiButonu;          // Opsiyonel: kazanınca sonraki bölüm
 
     [Header("Sonuç açılınca gizlenecek eski HUD parçaları")]
     [SerializeField] private GameObject[] gizlenecekler;
@@ -40,6 +41,7 @@ public class ResultScreen : MonoBehaviour
         panel.SetActive(false);
         tekrarButonu.onClick.AddListener(() => dongu.DonguyuYenidenBaslat());
         anaMenuButonu.onClick.AddListener(() => dongu.AnaMenuyeDon());
+        if (sonrakiButonu != null) sonrakiButonu.onClick.AddListener(() => dongu.SonrakiBolum());
     }
 
     public void Goster(bool kazandi, string sebep, bool hedef1, string hedef1Yazi, bool hedef2, string hedef2Yazi)
@@ -66,10 +68,13 @@ public class ResultScreen : MonoBehaviour
         KayitlariDoldur();
         kayitYenilenecek = true; // Aynı karede gelen son olay da listeye girsin diye bir kare sonra tekrar doldur
 
+        bool sonraki = kazandi && sonrakiButonu != null && dongu.SonrakiVar;
+        if (sonrakiButonu != null) sonrakiButonu.gameObject.SetActive(sonraki);
+
         panel.SetActive(true);
 
         if (EventSystem.current != null)
-            EventSystem.current.SetSelectedGameObject(tekrarButonu.gameObject);
+            EventSystem.current.SetSelectedGameObject(sonraki ? sonrakiButonu.gameObject : tekrarButonu.gameObject);
     }
 
     private void LateUpdate()
