@@ -49,6 +49,7 @@ public class PlayerController : MonoBehaviour
     {
         Vector2 girdi = Vector2.zero;
         if (moveAction != null) girdi = moveAction.action.ReadValue<Vector2>();
+        if (DialogueUI.Instance != null && DialogueUI.Instance.Acik) girdi = Vector2.zero; // Konuşurken yürüme
 
         // Kameranın ileri ve sağ yönlerini yere yatır (Y'yi sıfırla)
         Vector3 ileri = kamera.forward;

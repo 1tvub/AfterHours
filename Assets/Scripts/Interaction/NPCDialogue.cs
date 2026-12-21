@@ -11,6 +11,8 @@ public class NPCDialogue : MonoBehaviour
     [TextArea(1, 3)]
     [SerializeField] private string gorevSirasindaSatir; // Görev başladıktan sonra konuşulunca söylenecek tek cümle
 
+    [SerializeField] private Sprite sinematikGorsel;     // Varsa ana konuşma tam ekran bu görselle gösterilir
+
     private NPCRoutine rutin;
 
     private void Awake()
@@ -30,7 +32,7 @@ public class NPCDialogue : MonoBehaviour
             return;
         }
 
-        DialogueUI.Instance.Baslat(rutin.NpcAdi, satirlar, KonusmaBitti);
+        DialogueUI.Instance.Baslat(rutin.NpcAdi, satirlar, KonusmaBitti, sinematikGorsel);
     }
 
     private void KonusmaBitti()

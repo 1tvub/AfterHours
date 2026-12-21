@@ -109,6 +109,14 @@ public static class ClaudeKopru
                 Yaz("cam " + arg);
                 break;
             }
+            case "talk":
+                GameObject.Find(arg).GetComponent<NPCDialogue>().Konus();
+                Yaz("talk " + arg);
+                break;
+            case "e":
+                DialogueUI.Instance.Ilerle();
+                Yaz("e");
+                break;
             case "stop":
                 EditorApplication.isPlaying = false;
                 Yaz("stop");
