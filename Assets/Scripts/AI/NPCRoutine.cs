@@ -92,6 +92,8 @@ public class NPCRoutine : MonoBehaviour
     }
 
     // Hedefe vardık mı?
+    private float takilmaSuresi;
+
     private void VarisKontrol()
     {
         if (!yolda) return;
@@ -101,8 +103,14 @@ public class NPCRoutine : MonoBehaviour
         Vector3 fark = mevcutHedef.position - transform.position;
         fark.y = 0f;
 
-        if (agent.remainingDistance <= agent.stoppingDistance + 0.1f && fark.magnitude <= varisMesafesi)
+        // Hedefte başka bir karakter duruyorsa ajan tam noktaya basamaz: yakındaysa ve takıldıysa varmış say
+        if (fark.magnitude <= 1.8f && agent.velocity.sqrMagnitude < 0.04f) takilmaSuresi += Time.deltaTime;
+        else takilmaSuresi = 0f;
+        bool yakinVeTakildi = takilmaSuresi > 0.6f;
+
+        if ((agent.remainingDistance <= agent.stoppingDistance + 0.1f && fark.magnitude <= varisMesafesi) || yakinVeTakildi)
         {
+            takilmaSuresi = 0f;
             yolda = false;
             Debug.Log(npcAdi + " VARDI: " + mevcutHedef.name);
             GameEvents.RaiseNPCArrived(this, mevcutHedef);

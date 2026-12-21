@@ -129,6 +129,13 @@ public static class ClaudeKopru
                 Yaz("move " + arg);
                 break;
             }
+            case "rec":
+            {
+                string[] pa = arg.Split(' ');
+                Kaydedici.Baslat(pa[0], int.Parse(pa[1]), pa.Length > 2 ? int.Parse(pa[2]) : 24, pa.Length > 3 ? int.Parse(pa[3]) : 3);
+                Yaz("rec " + arg);
+                break;
+            }
             case "stop":
                 EditorApplication.isPlaying = false;
                 Yaz("stop");
