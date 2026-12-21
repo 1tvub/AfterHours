@@ -116,6 +116,138 @@ public static class AfterHoursUIv3
               "\n\nKaydetmeyi unutma: Ctrl+S");
     }
 
+    // =====================================================================
+    // 2) MİNİMAL HUD
+    // Mevcut HUD yazılarını (SureText, HedefText, BildirimText, KontrolText, IpucuText) yeniden
+    // biçimlendirir ve konumlandırır; scriptlerdeki bağlantılar aynen kalır.
+    // Büyük görev kartı (GorevArkaPlan) silinmez, sadece kapatılır.
+    // =====================================================================
+    [MenuItem("AfterHours/v3/2 · Minimal HUD")]
+    public static void HudKur()
+    {
+        if (!Hazirlik(out Canvas canvas)) return;
+
+        TimeLoopManager tlm = Object.FindAnyObjectByType<TimeLoopManager>(FindObjectsInactive.Include);
+        if (tlm == null) { Uyari("Sahnede TimeLoopManager bulunamadı."); return; }
+
+        Material metinMat  = OkunurMateryal(metinFont, "Assets/Fonts/IBMPlexMono-Regular SDF HUD.mat");
+        Material baslikMat = OkunurMateryal(baslikFont, "Assets/Fonts/BarlowCondensed-Bold SDF HUD.mat");
+
+        RectTransform kok = YenidenOlustur(canvas, "UI_v3_HUD");
+        if (kok == null) return;
+        // Sonuç ekranının altında kalsın
+        Transform sonuc = canvas.transform.Find("UI_v3_Sonuc");
+        if (sonuc != null) kok.SetSiblingIndex(sonuc.GetSiblingIndex());
+
+        // Sol üst: amber işaret + DÖNGÜ başlığı
+        Img("DonguIsareti", kok, 42, 30, 4, 38, AMBER, false);
+        TextMeshProUGUI baslik = Yazi("DonguBaslik", kok, 66, 26, 520, 44, "DÖNGÜ 01", baslikFont, 34, KREM);
+        baslik.fontSharedMaterial = baslikMat;
+        baslik.characterSpacing = 4f;
+
+        // Üst orta: sayaç çubuğu (zemin + dolgu)
+        Image zemin = Img("SureCubuguZemin", kok, 820, 84, 280, 3, Hex(0xE7D6B5, 45), false);
+        RectTransform dolgu = Yeni("SureCubugu", zemin.rectTransform);
+        dolgu.anchorMin = Vector2.zero; dolgu.anchorMax = Vector2.one;
+        dolgu.pivot = new Vector2(0f, 0.5f);
+        dolgu.offsetMin = Vector2.zero; dolgu.offsetMax = Vector2.zero;
+        Image di = dolgu.gameObject.AddComponent<Image>();
+        di.color = AMBER; di.raycastTarget = false;
+
+        // Mevcut yazıları yeniden biçimlendir
+        int bulunan = 0;
+        bulunan += Bicimle("HedefText",    66, 76, 620, 320, 23, KREM, TextAlignmentOptions.TopLeft, true, metinMat);
+        bulunan += Bicimle("SureText",     810, 16, 300, 66, 50, KREM, TextAlignmentOptions.Center, false, metinMat);
+        bulunan += Bicimle("BildirimText", 460, 112, 1000, 200, 26, KREM, TextAlignmentOptions.Top, true, metinMat);
+        bulunan += Bicimle("IpucuText",    460, 880, 1000, 110, 26, KREM, TextAlignmentOptions.Bottom, true, metinMat);
+        bulunan += Bicimle("KontrolText",  44, 998, 1700, 36, 19, IKINCIL, TextAlignmentOptions.MidlineLeft, false, metinMat);
+
+        GameObject kontrol = SahnedeBul("KontrolText");
+        if (kontrol != null)
+        {
+            TextMeshProUGUI kt = kontrol.GetComponent<TextMeshProUGUI>();
+            Undo.RecordObject(kt, "HUD");
+            kt.text = "<color=#E7D6B5>WASD</color> Hareket   <color=#E7D6B5>Shift</color> Koş   " +
+                      "<color=#E7D6B5>F</color> Al / Bırak / Yerleştir   <color=#E7D6B5>E</color> Konuş / Teslim   " +
+                      "<color=#E7D6B5>H</color> İpucu   <color=#E7D6B5>R</color> Geri sar";
+        }
+
+        // Büyük görev kartını kapat (silinmez)
+        GameObject kart = SahnedeBul("GorevArkaPlan");
+        if (kart != null) { Undo.RecordObject(kart, "HUD"); kart.SetActive(false); }
+
+        // TimeLoopManager bağlantıları
+        SerializedObject tso = new SerializedObject(tlm);
+        tso.FindProperty("donguBaslikText").objectReferenceValue = baslik;
+        tso.FindProperty("sureCubugu").objectReferenceValue = dolgu;
+        tso.ApplyModifiedProperties();
+
+        // Sonuç ekranı açılınca yeni HUD parçaları da gizlensin
+        ResultScreen rs = Object.FindAnyObjectByType<ResultScreen>(FindObjectsInactive.Include);
+        if (rs != null)
+        {
+            SerializedObject rso = new SerializedObject(rs);
+            SerializedProperty g = rso.FindProperty("gizlenecekler");
+            bool varMi = false;
+            for (int i = 0; i < g.arraySize; i++)
+                if (g.GetArrayElementAtIndex(i).objectReferenceValue == kok.gameObject) varMi = true;
+            if (!varMi)
+            {
+                g.arraySize++;
+                g.GetArrayElementAtIndex(g.arraySize - 1).objectReferenceValue = kok.gameObject;
+            }
+            rso.ApplyModifiedProperties();
+        }
+
+        Bitti(kok, canvas, "Minimal HUD kuruldu. " + bulunan + "/5 mevcut yazı yeniden biçimlendirildi, " +
+                           "GorevArkaPlan kapatıldı (silinmedi).\n\nKaydetmeyi unutma: Ctrl+S");
+    }
+
+    // Var olan bir TMP yazısını yeni stile ve konuma taşır
+    static int Bicimle(string ad, float x, float y, float w, float h, float boyut, Color renk,
+                       TextAlignmentOptions hiza, bool sar, Material mat)
+    {
+        GameObject go = SahnedeBul(ad);
+        if (go == null) return 0;
+        TextMeshProUGUI t = go.GetComponent<TextMeshProUGUI>();
+        if (t == null) return 0;
+
+        RectTransform rt = (RectTransform)go.transform;
+        Undo.RecordObject(rt, "HUD");
+        Undo.RecordObject(t, "HUD");
+        SolUst(rt, x, y, w, h);
+        t.font = metinFont;
+        t.fontSharedMaterial = mat;
+        t.fontSize = boyut;
+        t.enableAutoSizing = false;
+        t.fontStyle = FontStyles.Normal;
+        t.color = renk;
+        t.alignment = hiza;
+        t.textWrappingMode = sar ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+        t.lineSpacing = 8f;
+        t.raycastTarget = false;
+        return 1;
+    }
+
+    // Font materyalinin, sahnenin üstünde okunabilsin diye yumuşak koyu gölgeli (underlay) kopyası
+    static Material OkunurMateryal(TMP_FontAsset font, string yol)
+    {
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(yol);
+        if (m != null) return m;
+
+        m = new Material(font.material);
+        m.name = System.IO.Path.GetFileNameWithoutExtension(yol);
+        m.EnableKeyword(ShaderUtilities.Keyword_Underlay);
+        m.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.063f, 0.051f, 0.043f, 0.85f));
+        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0.4f);
+        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.4f);
+        m.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.3f);
+        m.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.5f);
+        AssetDatabase.CreateAsset(m, yol);
+        AssetDatabase.SaveAssets();
+        return m;
+    }
+
     // LoopLog'u ekler ve kurallarını sahnedeki isimlerle doldurur
     static string DonguKaydiKur(GameObject hedef)
     {

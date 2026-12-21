@@ -31,13 +31,13 @@ public class InteractionPrompt : MonoBehaviour
             string etiket = elindeki != null ? elindeki.Etiket : etkilesim.TasinanEsya.EsyaAdi;
 
             PlacementSlot slot = PlacementSlot.EnYakinBos(transform.position, 1.8f);
-            string fTusu = slot != null ? "[F] Yerleştir: " + slot.Etiket : "[F] Bırak";
+            string fTusu = slot != null ? "<color=#CB914C>[F]</color> Yerleştir: " + slot.Etiket : "<color=#CB914C>[F]</color> Bırak";
 
             // [E] sadece yakındaki biri bu eşyayı gerçekten kabul ediyorsa görünsün
             ItemReceiver alici = EnYakinAlici(etkilesim.TasinanEsya);
-            string eTusu = alici != null ? "    [E] Teslim et: " + alici.Rutin.NpcAdi : "";
+            string eTusu = alici != null ? "    <color=#CB914C>[E]</color> Teslim et: " + alici.Rutin.NpcAdi : "";
 
-            ipucuText.text = "Elinde: " + etiket + "\n<size=70%>" + fTusu + eTusu + "</size>";
+            ipucuText.text = "Elinde: " + etiket + "\n<size=85%>" + fTusu + eTusu + "</size>";
             return;
         }
 
@@ -55,10 +55,10 @@ public class InteractionPrompt : MonoBehaviour
 
         string tuslar = "";
         bool gorevAktif = GameClock.Instance == null || GameClock.Instance.Calisiyor;
-        if (tasinabilir) tuslar = gorevAktif ? "[F] Al" : "<color=#8A7A68>Görev başlamadan alınamaz</color>";
-        else if (konusulabilir) tuslar = "[E] Konuş";
+        if (tasinabilir) tuslar = gorevAktif ? "<color=#CB914C>[F]</color> Al" : "<color=#8A7A68>Görev başlamadan alınamaz</color>";
+        else if (konusulabilir) tuslar = "<color=#CB914C>[E]</color> Konuş";
 
-        ipucuText.text = enYakin.Etiket + (tuslar != "" ? "\n<size=70%>" + tuslar + "</size>" : "");
+        ipucuText.text = enYakin.Etiket + (tuslar != "" ? "\n<size=85%>" + tuslar + "</size>" : "");
     }
 
     private Inspectable EnYakinIncelenebilir()

@@ -32,6 +32,8 @@ public class TimeLoopManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI bildirimText;   // "GÖREV BAŞLADI" gibi kısa mesajlar
     [SerializeField] private GameObject djGorevIsareti;      // DJ'in başındaki "!"
     [SerializeField] private ResultScreen sonucEkrani;       // Yeni sonuç ekranı (boşsa eski SonucPaneli kullanılır)
+    [SerializeField] private TextMeshProUGUI donguBaslikText;  // Yeni HUD: "DÖNGÜ 02" (boşsa eski görev başlığı kullanılır)
+    [SerializeField] private RectTransform sureCubugu;          // Yeni HUD: sayacın altındaki ince çubuk
 
     private bool dogruKayitDJde = false;
     private bool sesSistemiHazir = false;
@@ -87,7 +89,8 @@ public class TimeLoopManager : MonoBehaviour
         if (!GameClock.Instance.Calisiyor)
         {
             sureText.text = "—:—";
-            sureText.color = new Color(1f, 1f, 1f, 0.5f);
+            sureText.color = new Color(0.906f, 0.839f, 0.71f, 0.5f);
+            CubuguAyarla(1f, false);
 
             if (GameClock.Instance.GeriSayim > 0f)
             {
@@ -123,7 +126,9 @@ public class TimeLoopManager : MonoBehaviour
         int dakika = Mathf.FloorToInt(kalan / 60f);
         int saniye = Mathf.FloorToInt(kalan % 60f);
         sureText.text = dakika.ToString("00") + ":" + saniye.ToString("00");
-        sureText.color = kalan <= 30f ? Color.red : Color.white; // Son 30 saniye kırmızı
+        bool sonSaniyeler = kalan <= 10f;
+        sureText.color = sonSaniyeler ? SOMON : KREM; // Son 10 saniye somon
+        CubuguAyarla(kalan / donguSuresi, sonSaniyeler);
 
         if (kalan <= 0f)
         {
@@ -173,13 +178,61 @@ public class TimeLoopManager : MonoBehaviour
         }
     }
 
+    private static readonly Color KREM = new Color32(0xE7, 0xD6, 0xB5, 0xFF);
+    private static readonly Color AMBER = new Color32(0xCB, 0x91, 0x4C, 0xFF);
+    private static readonly Color SOMON = new Color32(0xE5, 0xA0, 0x90, 0xFF);
+
+    // Sayaç çubuğu: oran 1 = dolu, 0 = boş. Çubuğun sağ kenarını orana göre çeker.
+    private void CubuguAyarla(float oran, bool sonSaniyeler)
+    {
+        if (sureCubugu == null) return;
+        sureCubugu.anchorMax = new Vector2(Mathf.Clamp01(oran), 1f);
+        UnityEngine.UI.Image img = sureCubugu.GetComponent<UnityEngine.UI.Image>();
+        if (img != null) img.color = sonSaniyeler ? SOMON : AMBER;
+    }
+
+    private static string HedefSatiri(bool tamam, string yazi)
+    {
+        return (tamam ? "<color=#A7C5AA>[x]</color> " : "[ ] ") + yazi;
+    }
+
     // Sol üstteki görev paneli
     private void HedefleriGuncelle()
     {
+        bool saatCalisiyor = GameClock.Instance != null && GameClock.Instance.Calisiyor;
+
+        // Yeni HUD bağlıysa sade görünüm
+        if (donguBaslikText != null)
+        {
+            donguBaslikText.text = "DÖNGÜ " + DonguSayisi.ToString("00");
+
+            string yeni;
+            string yeniIpucu;
+            if (!gorevBasladi && !saatCalisiyor && DonguSayisi == 1)
+            {
+                yeni = "<size=110%>DJ ile konuş</size>\n<color=#9F927F>Etkinlik hazırlıkları hakkında bilgi al.</color>";
+                yeniIpucu = "DJ müzik dükkânında, başının üstünde ! işareti var.";
+            }
+            else
+            {
+                yeni = "<size=110%>Yayını zamanında başlat</size>\n\n" +
+                       HedefSatiri(dogruKayitDJde, "Afişteki kayıt DJ'e ulaşsın") + "\n" +
+                       HedefSatiri(sesSistemiHazir, "Teknisyen kablosunu alsın");
+                yeniIpucu = !dogruKayitDJde
+                    ? "Afişteki tarihe bak. Kurye, tezgâhtaki teslimat noktasında ne varsa onu götürür."
+                    : "Kablo tamirci tezgâhında. Teknisyen sahne ile tamirci arasında dolaşıyor.";
+            }
+
+            yeni += ipucuAcik
+                ? "\n\n<color=#A7C5AA>[H]</color> <color=#9F927F>" + yeniIpucu + "</color>"
+                : "\n\n<color=#A7C5AA>[H] İpucu</color>";
+
+            hedefText.text = yeni;
+            return;
+        }
+
         string metin = "<size=70%><color=#CB914C>DÖNGÜ " + DonguSayisi + " · MEVCUT GÖREV</color></size>\n";
         string ipucu;
-
-        bool saatCalisiyor = GameClock.Instance != null && GameClock.Instance.Calisiyor;
 
         if (!gorevBasladi && !saatCalisiyor && DonguSayisi == 1)
         {
