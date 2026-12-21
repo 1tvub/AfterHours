@@ -236,17 +236,16 @@ public static class AfterHoursUIv3
     static Material OkunurMateryal(TMP_FontAsset font, string yol)
     {
         Material m = AssetDatabase.LoadAssetAtPath<Material>(yol);
-        if (m != null) return m;
-
-        m = new Material(font.material);
+        bool yeni = m == null;
+        if (yeni) m = new Material(font.material);
         m.name = System.IO.Path.GetFileNameWithoutExtension(yol);
         m.EnableKeyword(ShaderUtilities.Keyword_Underlay);
         m.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.063f, 0.051f, 0.043f, 0.85f));
-        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0.4f);
-        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.4f);
-        m.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.3f);
-        m.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.5f);
-        AssetDatabase.CreateAsset(m, yol);
+        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0.25f);
+        m.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.25f);
+        m.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.0f);
+        m.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.35f);
+        if (yeni) AssetDatabase.CreateAsset(m, yol); else EditorUtility.SetDirty(m);
         AssetDatabase.SaveAssets();
         return m;
     }
@@ -510,6 +509,14 @@ public static class AfterHoursUIv3
     {
         if (ClaudeKopru.Otomatik) { ClaudeKopru.Yaz(m.Replace("\n", " | ")); return true; }
         return iptal == null ? EditorUtility.DisplayDialog(t, m, ok) : EditorUtility.DisplayDialog(t, m, ok, iptal);
+    }
+
+    public static void MateryalleriYenile()
+    {
+        baslikFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/BarlowCondensed-Bold SDF.asset");
+        metinFont  = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/IBMPlexMono-Regular SDF.asset");
+        OkunurMateryal(metinFont, "Assets/Fonts/IBMPlexMono-Regular SDF HUD.mat");
+        OkunurMateryal(baslikFont, "Assets/Fonts/BarlowCondensed-Bold SDF HUD.mat");
     }
 
     static Color Hex(int rgb, int a) =>

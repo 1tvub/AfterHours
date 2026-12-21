@@ -86,12 +86,38 @@ public static class ClaudeKopru
                 EditorApplication.isPlaying = true;
                 Yaz("play");
                 break;
+            case "res":
+            {
+                // Game view çözünürlüğü: "res 1920 1080"
+                string[] pa = arg.Split(' ');
+                var gvT = typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
+                var gv = EditorWindow.GetWindow(gvT);
+                Yaz("res: game view " + gv.position);
+                break;
+            }
+            case "cam":
+            {
+                // Oyun kamerasını yakınlaştır: "cam <ortoBoyut> [x z]" (sadece test görüntüsü için)
+                string[] pa = arg.Split(' ');
+                Camera c = Camera.main;
+                c.orthographicSize = float.Parse(pa[0], System.Globalization.CultureInfo.InvariantCulture);
+                if (pa.Length >= 3)
+                {
+                    Transform rig = c.transform.parent != null ? c.transform.parent : c.transform;
+                    rig.position = new Vector3(float.Parse(pa[1], System.Globalization.CultureInfo.InvariantCulture), rig.position.y, float.Parse(pa[2], System.Globalization.CultureInfo.InvariantCulture));
+                }
+                Yaz("cam " + arg);
+                break;
+            }
             case "stop":
                 EditorApplication.isPlaying = false;
                 Yaz("stop");
                 break;
             case "shot":
-                ScreenCapture.CaptureScreenshot(arg);
+                {
+                    string[] pa = arg.Split(' ');
+                    ScreenCapture.CaptureScreenshot(pa[0], pa.Length > 1 ? int.Parse(pa[1]) : 1);
+                }
                 Yaz("shot " + arg);
                 break;
             case "build":
