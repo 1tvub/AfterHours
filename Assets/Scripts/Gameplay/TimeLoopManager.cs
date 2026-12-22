@@ -8,6 +8,7 @@ public class TimeLoopManager : MonoBehaviour
 {
     // static: sahne yeniden yüklense de silinmez
     public static int DonguSayisi = 1;
+    public static TimeLoopManager Instance { get; private set; }
 
     // Editörde Domain Reload kapalı olduğu için her Play başında sıfırla
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -46,12 +47,16 @@ public class TimeLoopManager : MonoBehaviour
     [SerializeField] private NPCRoutine djRutin;
     [SerializeField] private Transform sahneNoktasi;
     [SerializeField] private string sonrakiSahne = "";            // Kazanınca "Sonraki bölüm" ile açılacak sahne
+    [SerializeField] private bool yayinSaatindeKontrol = false;   // Sabotaj bölümü: sonuç süre bitince (yayın saatinde) belli olur
+    [SerializeField] private string hedef3Yazi = "";              // Örn. "Selim'in planlarını boz"
+    [SerializeField] private AudioClip ipucuSesi;
 
     public bool SonrakiVar => !string.IsNullOrEmpty(sonrakiSahne) && Application.CanStreamedLevelBeLoaded(sonrakiSahne);
 
     public void SonrakiBolum()
     {
         DonguSayisi = 1;
+        IpucuDefteri.Temizle();
         Time.timeScale = 1f;
         SceneManager.LoadScene(sonrakiSahne);
     }
@@ -63,14 +68,35 @@ public class TimeLoopManager : MonoBehaviour
     private bool ipucuAcik = false;
     private float bildirimSayaci = 0f;
 
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    public void HedefleriYenile() => HedefleriGuncelle();
+
+    public void Sabotaj(string mesaj, string kayit)
+    {
+        Bitir(false, mesaj, "Yayın sabote edildi.");
+    }
+
+    private void IpucuGeldi(string ipucu)
+    {
+        Bildir("YENİ İPUCU\n<size=55%>" + ipucu + "</size>");
+        if (ipucuSesi != null && Camera.main != null) AudioSource.PlayClipAtPoint(ipucuSesi, Camera.main.transform.position, 0.6f);
+        HedefleriGuncelle();
+    }
+
     private void OnEnable()
     {
+        IpucuDefteri.OnYeniIpucu += IpucuGeldi;
         GameEvents.OnItemDelivered += TeslimOldu;
         GameEvents.OnNPCArrived += VarisOldu;
     }
 
     private void OnDisable()
     {
+        IpucuDefteri.OnYeniIpucu -= IpucuGeldi;
         GameEvents.OnItemDelivered -= TeslimOldu;
         GameEvents.OnNPCArrived -= VarisOldu;
     }
@@ -78,6 +104,7 @@ public class TimeLoopManager : MonoBehaviour
     private void Start()
     {
         Time.timeScale = 1f;
+        IpucuDefteri.DonguBasladi();
         if (sonucPaneli != null) sonucPaneli.SetActive(false);
         if (bildirimText != null) bildirimText.text = "";
         HedefleriGuncelle();
@@ -151,6 +178,17 @@ public class TimeLoopManager : MonoBehaviour
         sureText.color = sonSaniyeler ? SOMON : KREM; // Son 10 saniye somon
         CubuguAyarla(kalan / donguSuresi, sonSaniyeler);
 
+        if (kalan <= 0f && yayinSaatindeKontrol)
+        {
+            if (dogruKayitDJde && sesSistemiHazir)
+                Bitir(true, kazanmaMesaji, "Son yayın başladı.");
+            else if (!dogruKayitDJde)
+                Bitir(false, "Saat 00:00. DJ sahnede ama elinde kaset yok.\nYayın hiç başlamadı.", "Kaset DJ'e ulaşmadı.");
+            else
+                Bitir(false, "Saat 00:00. Kaset hazır ama hoparlörler sessiz.\nUsta ses sistemine ulaşamadı.", "Ses sistemi bağlanmadı.");
+            return;
+        }
+
         if (kalan <= 0f)
         {
             Bitir(false, "Gece yarısı geldi, sahne sessiz kaldı.\nKaseti geri sar ve tekrar dene.", "Süre doldu.");
@@ -200,6 +238,7 @@ public class TimeLoopManager : MonoBehaviour
 
     private void KazanmaKontrol()
     {
+        if (yayinSaatindeKontrol) return; // Sabotaj bölümünde sonuç yayın saatinde
         if (dogruKayitDJde && sesSistemiHazir)
         {
             Bitir(true, kazanmaMesaji, "Son yayın başladı.");
@@ -246,7 +285,16 @@ public class TimeLoopManager : MonoBehaviour
                 yeni = "<size=110%>" + gorevBasligi + "</size>\n\n" +
                        HedefSatiri(dogruKayitDJde, hedef1Yazi) + "\n" +
                        HedefSatiri(sesSistemiHazir, hedef2Yazi);
+                if (!string.IsNullOrEmpty(hedef3Yazi) && SabotajciAI.Instance != null)
+                    yeni += "\n" + HedefSatiri(SabotajciAI.Instance.HepsiEngellendi,
+                        hedef3Yazi + " <color=#9F927F>(" + SabotajciAI.Instance.EngellenenSayisi + "/" + SabotajciAI.Instance.PlanSayisi + ")</color>");
                 yeniIpucu = !dogruKayitDJde ? ipucu1 : ipucu2;
+                if (IpucuDefteri.Liste.Count > 0)
+                {
+                    int bas = Mathf.Max(0, IpucuDefteri.Liste.Count - 6);
+                    yeniIpucu = "<color=#D9A55F>DEFTER</color>";
+                    for (int i = bas; i < IpucuDefteri.Liste.Count; i++) yeniIpucu += "\n• " + IpucuDefteri.Liste[i];
+                }
             }
 
             yeni += ipucuAcik
@@ -312,6 +360,10 @@ public class TimeLoopManager : MonoBehaviour
         // Döngü Kaydı'na son satırı ekle (ör. "Süre doldu.")
         if (kayitSatiri != null && LoopLog.Instance != null) LoopLog.Instance.BitisEkle(kayitSatiri);
 
+        // Bu döngüde öğrenilen son bilgi sonuç ekranında da görünsün
+        if (!kazandi && IpucuDefteri.BuDongudeYeni.Count > 0)
+            mesaj += "\n<color=#D9A55F>Öğrendin: " + IpucuDefteri.BuDongudeYeni[IpucuDefteri.BuDongudeYeni.Count - 1] + "</color>";
+
         // Yeni sonuç ekranı bağlıysa onu kullan
         if (sonucEkrani != null)
         {
@@ -340,6 +392,7 @@ public class TimeLoopManager : MonoBehaviour
     public void AnaMenuyeDon()
     {
         DonguSayisi = 1;
+        IpucuDefteri.Temizle();
         Time.timeScale = 1f;
         if (Application.CanStreamedLevelBeLoaded("00_MainMenu"))
             SceneManager.LoadScene("00_MainMenu");

@@ -130,6 +130,36 @@ public static class ClaudeKopru
                 Yaz("move " + arg);
                 break;
             }
+            case "yerlestir":
+            {
+                // "yerlestir <eşya> <yuva>": eşyayı yuvaya koyar (oyuncunun F ile yerleştirmesi gibi)
+                string[] pa = arg.Split(' ');
+                CarryableObject es = GameObject.Find(pa[0]).GetComponent<CarryableObject>();
+                GameObject.Find(pa[1]).GetComponent<PlacementSlot>().Yerlestir(es);
+                Yaz("yerlestir " + arg);
+                break;
+            }
+            case "isinla":
+            {
+                // "isinla <x> <z>": oyuncuyu taşır
+                string[] pa = arg.Split(' ');
+                var ci = System.Globalization.CultureInfo.InvariantCulture;
+                GameObject pl = GameObject.Find("Player");
+                CharacterController cc = pl.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                pl.transform.position = new Vector3(float.Parse(pa[0], ci), pl.transform.position.y, float.Parse(pa[1], ci));
+                if (cc != null) cc.enabled = true;
+                Yaz("isinla " + arg);
+                break;
+            }
+            case "konus":
+            {
+                // "konus <NPC>": konuşmayı başlatıp sonuna kadar ilerletir
+                GameObject.Find(arg).GetComponent<NPCDialogue>().Konus();
+                for (int i = 0; i < 12 && DialogueUI.Instance.Acik; i++) { DialogueUI.Instance.Ilerle(); DialogueUI.Instance.Ilerle(); }
+                Yaz("konus " + arg);
+                break;
+            }
             case "takip":
             {
                 string[] pa = arg.Split(' ');

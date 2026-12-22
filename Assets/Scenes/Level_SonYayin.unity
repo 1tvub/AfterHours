@@ -11280,7 +11280,10 @@ MonoBehaviour:
   - "Teslimat noktas\u0131nda ne varsa onu sahneye g\xF6t\xFCr\xFCyorum. Acelem var!"
   gorevBaslatir: 0
   gorevSirasindaSatir: "Teslimat noktas\u0131nda ne varsa onu g\xF6t\xFCr\xFCyorum."
+  gorevSirasindaSatirlar: []
   sinematikGorsel: {fileID: 0}
+  verilenIpucu: 
+  gorevdeGidilecekYer: {fileID: 0}
 --- !u!1 &970502950
 GameObject:
   m_ObjectHideFlags: 0
@@ -16626,7 +16629,10 @@ MonoBehaviour:
   - "Kablo benim tezg\xE2hta. Bana getirirsen sahneye takar\u0131m."
   gorevBaslatir: 0
   gorevSirasindaSatir: "Kablo tezg\xE2hta, evlat. Getir de takal\u0131m."
+  gorevSirasindaSatirlar: []
   sinematikGorsel: {fileID: 0}
+  verilenIpucu: 
+  gorevdeGidilecekYer: {fileID: 0}
 --- !u!1 &1420224779
 GameObject:
   m_ObjectHideFlags: 0
@@ -20185,11 +20191,14 @@ MonoBehaviour:
   hedef2Yazi: "Usta kablosunu als\u0131n"
   ipucu1: "Afi\u015Fteki tarihe bak. Kurye, tezg\xE2htaki teslimat noktas\u0131nda ne varsa onu g\xF6t\xFCr\xFCr."
   ipucu2: "Kablo, ustan\u0131n tezg\xE2h\u0131nda. Usta sahne ile d\xFCkk\xE2n\u0131 aras\u0131nda gidip geliyor; kabloyu ona sen g\xF6t\xFCr."
-  kazanmaMesaji: "Son yay\u0131n ba\u015Flad\u0131. Pasajda do\u011Fru kay\u0131t \xE7al\u0131yor.\nDJ afi\u015Fe bak\u0131p bir an duraksad\u0131..."
+  kazanmaMesaji: "Son yay\u0131n ba\u015Flad\u0131. Pasajda do\u011Fru kay\u0131t \xE7al\u0131yor.\nAma sahnenin arkas\u0131nda, \u015Fapkal\u0131 bir adam saatine bak\u0131yordu..."
   sesDJdenOnceHazirOlmali: 0
   djRutin: {fileID: 0}
   sahneNoktasi: {fileID: 0}
-  sonrakiSahne: Level_Bolum2
+  sonrakiSahne: Level_Sabotaj
+  yayinSaatindeKontrol: 0
+  hedef3Yazi: 
+  ipucuSesi: {fileID: 0}
 --- !u!4 &1723763776
 Transform:
   m_ObjectHideFlags: 0
@@ -22364,7 +22373,10 @@ MonoBehaviour:
   - "Ustan da ses sistemi i\xE7in kablosunu bekliyor. Doksan saniye sonra yay\u0131nday\u0131z."
   gorevBaslatir: 1
   gorevSirasindaSatir: "Afi\u015Fteki tarihe bak. Bu gece yanl\u0131\u015F kay\u0131t \xE7almamal\u0131."
+  gorevSirasindaSatirlar: []
   sinematikGorsel: {fileID: 21300000, guid: 04b7a4c2c0826e8409a47fd51f3471e9, type: 3}
+  verilenIpucu: 
+  gorevdeGidilecekYer: {fileID: 0}
 --- !u!1 &1859361112
 GameObject:
   m_ObjectHideFlags: 0
