@@ -75,6 +75,12 @@ public class TimeLoopManager : MonoBehaviour
 
     public void HedefleriYenile() => HedefleriGuncelle();
 
+    public void IpucuAcKapa()
+    {
+        ipucuAcik = !ipucuAcik;
+        HedefleriGuncelle();
+    }
+
     public void Sabotaj(string mesaj, string kayit)
     {
         Bitir(false, mesaj, "Yayın sabote edildi.");
@@ -82,7 +88,7 @@ public class TimeLoopManager : MonoBehaviour
 
     private void IpucuGeldi(string ipucu)
     {
-        Bildir("YENİ İPUCU\n<size=55%>" + ipucu + "</size>");
+        Bildir("YENİ İPUCU\n<size=72%>" + ipucu + "</size>");
         if (ipucuSesi != null && Camera.main != null) AudioSource.PlayClipAtPoint(ipucuSesi, Camera.main.transform.position, 0.6f);
         HedefleriGuncelle();
     }
@@ -122,11 +128,7 @@ public class TimeLoopManager : MonoBehaviour
             }
 
             // H: İpucunu aç / kapat
-            if (Keyboard.current.hKey.wasPressedThisFrame)
-            {
-                ipucuAcik = !ipucuAcik;
-                HedefleriGuncelle();
-            }
+            if (Keyboard.current.hKey.wasPressedThisFrame) IpucuAcKapa();
         }
 
         BildirimGuncelle();
@@ -362,7 +364,7 @@ public class TimeLoopManager : MonoBehaviour
 
         // Bu döngüde öğrenilen son bilgi sonuç ekranında da görünsün
         if (!kazandi && IpucuDefteri.BuDongudeYeni.Count > 0)
-            mesaj += "\n<color=#D9A55F>Öğrendin: " + IpucuDefteri.BuDongudeYeni[IpucuDefteri.BuDongudeYeni.Count - 1] + "</color>";
+            mesaj += "\n<size=85%><color=#D9A55F>Öğrendin: " + IpucuDefteri.BuDongudeYeni[IpucuDefteri.BuDongudeYeni.Count - 1] + "</color></size>";
 
         // Yeni sonuç ekranı bağlıysa onu kullan
         if (sonucEkrani != null)

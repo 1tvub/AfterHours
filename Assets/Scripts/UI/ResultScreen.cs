@@ -36,8 +36,20 @@ public class ResultScreen : MonoBehaviour
 
     public bool Acik => panel != null && panel.activeSelf;
 
+    // Sebep metni uzarsa altındaki her şeyi (hedefler, kayıt, butonlar) aşağı kaydırmak için
+    private readonly Dictionary<RectTransform, Vector2> tabanKonum = new Dictionary<RectTransform, Vector2>();
+    private float sebepKutuYuksekligi;
+
     private void Awake()
     {
+        RectTransform sr = sebepText.rectTransform;
+        sebepKutuYuksekligi = sr.rect.height;
+        foreach (Transform c in sr.parent)
+        {
+            RectTransform rt = c as RectTransform;
+            if (rt == null || rt == sr) continue;
+            if (rt.anchoredPosition.y < sr.anchoredPosition.y - 1f) tabanKonum[rt] = rt.anchoredPosition;
+        }
         panel.SetActive(false);
         tekrarButonu.onClick.AddListener(() => dongu.DonguyuYenidenBaslat());
         anaMenuButonu.onClick.AddListener(() => dongu.AnaMenuyeDon());
@@ -72,9 +84,18 @@ public class ResultScreen : MonoBehaviour
         if (sonrakiButonu != null) sonrakiButonu.gameObject.SetActive(sonraki);
 
         panel.SetActive(true);
+        Yerlesim();
 
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(sonraki ? sonrakiButonu.gameObject : tekrarButonu.gameObject);
+    }
+
+    private void Yerlesim()
+    {
+        sebepText.ForceMeshUpdate();
+        float fazla = Mathf.Max(0f, sebepText.preferredHeight - sebepKutuYuksekligi + 8f);
+        foreach (var kv in tabanKonum)
+            if (kv.Key != null) kv.Key.anchoredPosition = kv.Value - new Vector2(0f, fazla);
     }
 
     private void LateUpdate()

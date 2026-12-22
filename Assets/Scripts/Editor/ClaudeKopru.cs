@@ -160,6 +160,10 @@ public static class ClaudeKopru
                 Yaz("konus " + arg);
                 break;
             }
+            case "ipucu":
+                TimeLoopManager.Instance.IpucuAcKapa();
+                Yaz("ipucu");
+                break;
             case "takip":
             {
                 string[] pa = arg.Split(' ');
