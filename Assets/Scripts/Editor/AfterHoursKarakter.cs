@@ -15,7 +15,7 @@ public static class AfterHoursKarakter
         public Color ten, sac, ust, ic, alt, ayakkabi, taban;
         public Texture2D ustDoku;
         public float sacHacim = 1f, boy = 1f, omuz = 1f;
-        public bool acikCeket, canta, cizgiliKol, biyik, gozluk, kadin, uzunSac;
+        public bool acikCeket, canta, cizgiliKol, biyik, gozluk, kadin, uzunSac, sapka, uzunPalto, sakal;
     }
 
     static Color C(int r, int g, int b) => new Color32((byte)r, (byte)g, (byte)b, 255);
@@ -53,14 +53,20 @@ public static class AfterHoursKarakter
 
         var liste = new Dictionary<string, Kiyafet>
         {
-            { "NPC_DJ", dj }, { "NPC_Teknisyen", usta }, { "NPC_Kurye", kurye }, { "Player", oyuncu }
+            { "NPC_DJ", dj }, { "NPC_Teknisyen", usta }, { "NPC_Kurye", kurye }, { "Player", oyuncu },
+            { "NPC_Sabotajci", new Kiyafet
+                {
+                    ten = C(188, 140, 108), sac = C(40, 34, 30), ust = C(92, 74, 52), ic = C(60, 58, 56),
+                    alt = C(38, 38, 42), ayakkabi = C(30, 26, 24), taban = C(20, 18, 16),
+                    sacHacim = 0.9f, boy = 1.03f, omuz = 1.08f, acikCeket = true, sapka = true, uzunPalto = true, sakal = true
+                } }
         };
 
         int kurulan = 0;
         foreach (var kv in liste)
         {
             GameObject kok = AfterHoursIcerik.Bul(kv.Key);
-            if (kok == null) { ClaudeKopru.Yaz("Karakter bulunamadı: " + kv.Key); continue; }
+            if (kok == null) continue;
             FigurKur(kok, kv.Value);
             kurulan++;
         }
@@ -108,11 +114,16 @@ public static class AfterHoursKarakter
         // Bacaklar (pivot kalçada)
         Transform bacakL = Pivot("Bacak_L", g.transform, new Vector3(-0.11f, 0.92f, 0f));
         Transform bacakR = Pivot("Bacak_R", g.transform, new Vector3(0.11f, 0.92f, 0f));
+        // Her bacak: uyluk + dizde bükülen baldır (diz pivotu kalçanın 0.44 altında)
+        Transform dizL = null, dizR = null;
         foreach (Transform b in new[] { bacakL, bacakR })
         {
-            Parca(PrimitiveType.Capsule, "Bacak", b, new Vector3(0, -0.44f, 0), new Vector3(0.17f, 0.45f, 0.17f), alt);
-            Parca(PrimitiveType.Cube, "Ayakkabi", b, new Vector3(0, -0.87f, 0.04f), new Vector3(0.15f, 0.08f, 0.27f), ayk);
-            Parca(PrimitiveType.Cube, "Taban", b, new Vector3(0, -0.905f, 0.04f), new Vector3(0.16f, 0.025f, 0.28f), tab);
+            Parca(PrimitiveType.Capsule, "Uyluk", b, new Vector3(0, -0.22f, 0), new Vector3(0.18f, 0.25f, 0.18f), alt);
+            Transform diz = Pivot("Diz", b, new Vector3(0, -0.44f, 0));
+            Parca(PrimitiveType.Capsule, "Baldir", diz, new Vector3(0, -0.2f, 0), new Vector3(0.16f, 0.23f, 0.16f), alt);
+            Parca(PrimitiveType.Cube, "Ayakkabi", diz, new Vector3(0, -0.43f, 0.04f), new Vector3(0.15f, 0.08f, 0.27f), ayk);
+            Parca(PrimitiveType.Cube, "Taban", diz, new Vector3(0, -0.465f, 0.04f), new Vector3(0.16f, 0.025f, 0.28f), tab);
+            if (b == bacakL) dizL = diz; else dizR = diz;
         }
 
         // Gövde grubu (zıplar / nefes alır): gövde, kollar, kafa
@@ -120,6 +131,8 @@ public static class AfterHoursKarakter
         Parca(PrimitiveType.Cube, "Kalca", govde, new Vector3(0, 0.95f, 0), new Vector3(0.36f * om, 0.16f, 0.22f), alt);
         float govdeGen = (k.kadin ? 0.40f : 0.44f) * om;
         Parca(PrimitiveType.Cube, "Ust", govde, new Vector3(0, 1.24f, 0), new Vector3(govdeGen, 0.56f, 0.25f), ust);
+        if (k.uzunPalto)
+            Parca(PrimitiveType.Cube, "PaltoEtek", govde, new Vector3(0, 0.82f, 0), new Vector3(govdeGen * 1.02f, 0.42f, 0.27f), ust);
         if (k.acikCeket)
             Parca(PrimitiveType.Cube, "IcGiysi", govde, new Vector3(0, 1.27f, 0.118f), new Vector3(0.15f, 0.5f, 0.02f), ic);
         else
@@ -153,6 +166,15 @@ public static class AfterHoursKarakter
         Transform kafa = Pivot("Kafa", govde, new Vector3(0, 1.74f, 0));
         Parca(PrimitiveType.Sphere, "Yuz", kafa, Vector3.zero, new Vector3(0.24f, 0.29f, 0.26f), ten);
         Parca(PrimitiveType.Sphere, "Burun", kafa, new Vector3(0, -0.01f, 0.13f), new Vector3(0.05f, 0.06f, 0.05f), ten);
+        // Yüz detayları: göz, kaş, kulak
+        Material goz = Mat("Ortak_Goz", C(24, 20, 18), null, 0.7f);
+        Parca(PrimitiveType.Sphere, "GozL", kafa, new Vector3(-0.05f, 0.03f, 0.118f), new Vector3(0.028f, 0.034f, 0.02f), goz);
+        Parca(PrimitiveType.Sphere, "GozR", kafa, new Vector3(0.05f, 0.03f, 0.118f), new Vector3(0.028f, 0.034f, 0.02f), goz);
+        Parca(PrimitiveType.Cube, "KasL", kafa, new Vector3(-0.052f, 0.07f, 0.118f), new Vector3(0.05f, 0.012f, 0.015f), sac);
+        Parca(PrimitiveType.Cube, "KasR", kafa, new Vector3(0.052f, 0.07f, 0.118f), new Vector3(0.05f, 0.012f, 0.015f), sac);
+        Parca(PrimitiveType.Sphere, "KulakL", kafa, new Vector3(-0.122f, 0f, 0f), new Vector3(0.035f, 0.07f, 0.05f), ten);
+        Parca(PrimitiveType.Sphere, "KulakR", kafa, new Vector3(0.122f, 0f, 0f), new Vector3(0.035f, 0.07f, 0.05f), ten);
+        Parca(PrimitiveType.Cube, "Agiz", kafa, new Vector3(0, -0.075f, 0.118f), new Vector3(0.05f, 0.01f, 0.01f), Mat("Ortak_Agiz", C(120, 70, 62), null, 0.3f));
         float sh = k.sacHacim;
         Parca(PrimitiveType.Sphere, "Sac", kafa, new Vector3(0, 0.06f, -0.02f), new Vector3(0.27f * sh, 0.21f * sh, 0.29f * sh), sac);
         if (k.uzunSac)
@@ -160,6 +182,14 @@ public static class AfterHoursKarakter
             Parca(PrimitiveType.Sphere, "SacYanL", kafa, new Vector3(-0.1f, -0.06f, -0.03f), new Vector3(0.1f, 0.24f, 0.2f), sac);
             Parca(PrimitiveType.Sphere, "SacYanR", kafa, new Vector3(0.1f, -0.06f, -0.03f), new Vector3(0.1f, 0.24f, 0.2f), sac);
             Parca(PrimitiveType.Sphere, "SacArka", kafa, new Vector3(0, -0.05f, -0.09f), new Vector3(0.24f, 0.25f, 0.12f), sac);
+        }
+        if (k.sakal)
+            Parca(PrimitiveType.Sphere, "Sakal", kafa, new Vector3(0, -0.08f, 0.05f), new Vector3(0.2f, 0.14f, 0.18f), sac);
+        if (k.sapka)
+        {
+            Material sp = Mat(id + "_Sapka", C(48, 44, 40), null, 0.2f);
+            Parca(PrimitiveType.Cylinder, "SapkaKenar", kafa, new Vector3(0, 0.1f, 0.01f), new Vector3(0.34f, 0.012f, 0.36f), sp);
+            Parca(PrimitiveType.Cylinder, "SapkaTepe", kafa, new Vector3(0, 0.17f, 0f), new Vector3(0.24f, 0.065f, 0.25f), sp);
         }
         if (k.biyik)
             Parca(PrimitiveType.Cube, "Biyik", kafa, new Vector3(0, -0.06f, 0.125f), new Vector3(0.11f, 0.03f, 0.03f), sac);
@@ -174,6 +204,9 @@ public static class AfterHoursKarakter
         so.FindProperty("kolSol").objectReferenceValue = kolL;
         so.FindProperty("kolSag").objectReferenceValue = kolR;
         so.FindProperty("govde").objectReferenceValue = govde;
+        so.FindProperty("kafa").objectReferenceValue = kafa;
+        so.FindProperty("dizSol").objectReferenceValue = dizL;
+        so.FindProperty("dizSag").objectReferenceValue = dizR;
         so.ApplyModifiedProperties();
 
         Undo.RegisterCreatedObjectUndo(g, "Figür");

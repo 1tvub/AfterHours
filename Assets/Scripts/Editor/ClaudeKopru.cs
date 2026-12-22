@@ -83,6 +83,7 @@ public static class ClaudeKopru
                 Yaz("save tamam");
                 break;
             case "play":
+                OyunBaslangic.GeciciAcikSahne(true);
                 EditorApplication.isPlaying = true;
                 Yaz("play");
                 break;
@@ -129,6 +130,13 @@ public static class ClaudeKopru
                 Yaz("move " + arg);
                 break;
             }
+            case "takip":
+            {
+                string[] pa = arg.Split(' ');
+                KameraTakip.Baslat(pa[0], float.Parse(pa[1], System.Globalization.CultureInfo.InvariantCulture));
+                Yaz("takip " + arg);
+                break;
+            }
             case "rec":
             {
                 string[] pa = arg.Split(' ');
@@ -138,6 +146,7 @@ public static class ClaudeKopru
             }
             case "stop":
                 EditorApplication.isPlaying = false;
+                EditorApplication.delayCall += OyunBaslangic.Uygula;
                 Yaz("stop");
                 break;
             case "shot":

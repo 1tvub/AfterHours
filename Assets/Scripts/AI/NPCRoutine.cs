@@ -30,6 +30,9 @@ public class NPCRoutine : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        // Köşelerde yan yan kaymasın: hızlı dön, yumuşak hızlan
+        agent.angularSpeed = 720f;
+        agent.acceleration = 10f;
     }
 
     private bool konusmaIcinDurdu = false;
