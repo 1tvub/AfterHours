@@ -11,6 +11,7 @@ public class ItemReceiver : MonoBehaviour
     private NPCRoutine rutin;
     private CarryableObject elindekiEsya;
 
+    public bool Kapali { get; set; }   // Şu an hiçbir şey kabul etmiyor
     public CarryableObject ElindekiEsya => elindekiEsya;
     public NPCRoutine Rutin => rutin;
 
@@ -22,7 +23,7 @@ public class ItemReceiver : MonoBehaviour
     // Bu NPC bu eşyayı kabul eder mi?
     public bool KabulEderMi(CarryableObject esya)
     {
-        if (esya == null || elindekiEsya != null) return false; // Eli doluysa almaz
+        if (Kapali || esya == null || elindekiEsya != null) return false; // Eli doluysa almaz
 
         foreach (string ad in kabulEdilenEsyalar)
         {

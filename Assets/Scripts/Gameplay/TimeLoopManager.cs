@@ -52,6 +52,9 @@ public class TimeLoopManager : MonoBehaviour
     [SerializeField] private string hedef3Yazi = "";              // Örn. "Selim'in planlarını boz"
     [SerializeField] private AudioClip ipucuSesi;
     [SerializeField] private string bolumEtiketi = "";             // Örn. "GÜN 1" (HUD ve sonuç ekranı)
+    [SerializeField] private string istegeBagliYazi;                // Gün 2: "Selim'in demosunu ona götür"
+    [SerializeField] private string istegeBagliEtki;
+    [TextArea] [SerializeField] private string kazanmaMesajiEtkili;  // İsteğe bağlı görev yapıldıysa
     [SerializeField] private PlacementSlot kasetSlotu;            // Gün 2: kaset bu yuvada durursa "DJ'de" sayılır
     [SerializeField] private string hedef3Olay = "";
     [SerializeField] private string kanitEsyasi = "";              // Gün 2: DJ'e verilince kaybettirmez (KostebekYonetici işler)              // Doluysa 3. hedef bu olayla tamamlanır (ör. "itiraf")
@@ -151,7 +154,7 @@ public class TimeLoopManager : MonoBehaviour
     private void Start()
     {
         Time.timeScale = 1f;
-        IpucuDefteri.DonguBasladi();
+        IpucuDefteri.DonguBasladi(); GecmisEtkisi.DonguBasladi();
         if (sonucPaneli != null) sonucPaneli.SetActive(false);
         if (bildirimText != null) bildirimText.text = "";
         HedefleriGuncelle();
@@ -344,6 +347,8 @@ public class TimeLoopManager : MonoBehaviour
                 else if (!string.IsNullOrEmpty(hedef3Yazi) && SabotajciAI.Instance != null)
                     yeni += "\n" + HedefSatiri(SabotajciAI.Instance.HepsiEngellendi,
                         hedef3Yazi + " <color=#9F927F>(" + SabotajciAI.Instance.EngellenenSayisi + "/" + SabotajciAI.Instance.PlanSayisi + ")</color>");
+                if (!string.IsNullOrEmpty(istegeBagliYazi))
+                    yeni += "\n<color=#D9C49A>" + (GecmisEtkisi.Var(istegeBagliEtki) ? "<color=#A7C5AA>[x]</color> " : "[ ] ") + istegeBagliYazi + "</color>";
                 yeniIpucu = !dogruKayitDJde ? ipucu1 : ipucu2;
                 if (IpucuDefteri.Liste.Count > 0)
                 {
@@ -353,9 +358,10 @@ public class TimeLoopManager : MonoBehaviour
                 }
             }
 
+            yeni += "\n\n<size=85%><color=#9F927F>Anılar " + GecmisEtkisi.AniSayisi + "/" + GecmisEtkisi.ToplamAni + "</color></size>";
             yeni += ipucuAcik
-                ? "\n\n<color=#A7C5AA>[H]</color> <color=#9F927F>" + yeniIpucu + "</color>"
-                : "\n\n<color=#A7C5AA>[H] İpucu</color>";
+                ? "\n<color=#A7C5AA>[H]</color> <color=#9F927F>" + yeniIpucu + "</color>"
+                : "\n<color=#A7C5AA>[H] Defter</color>";
 
             hedefText.text = yeni;
             return;
@@ -408,6 +414,13 @@ public class TimeLoopManager : MonoBehaviour
     // ---------- Final: DJ sahneye çıkar, kaseti alır, yayın başlar ----------
     private bool finalde;
 
+    // Bir anı bulununca
+    public void AniBulundu()
+    {
+        Bildir("ANI " + GecmisEtkisi.AniSayisi + "/" + GecmisEtkisi.ToplamAni + "\n<size=72%>Bunu 2026'ya da taşıyacaksın.</size>");
+        HedefleriGuncelle();
+    }
+
     private void Kazan()
     {
         if (oyunBitti || finalde) return;
@@ -453,10 +466,13 @@ public class TimeLoopManager : MonoBehaviour
             dogruKayitDJde = true;
             if (LoopLog.Instance != null) LoopLog.Instance.Ekle("DJ kaseti aldı.");
         }
-        Bildir("♪ Son yayın başlıyor");
+        Bildir("YAYINDAYIZ");
+        YayinTabelasi.HepsiniYak();
         yield return new WaitForSeconds(1.6f);
         KameraYonetmeni.GeciciHedef = null;
-        Bitir(true, kazanmaMesaji, "Son yayın başladı.");
+        string mesaj = !string.IsNullOrEmpty(kazanmaMesajiEtkili) && GecmisEtkisi.Var(istegeBagliEtki) ? kazanmaMesajiEtkili : kazanmaMesaji;
+        GecmisEtkisi.Kaydet();
+        Bitir(true, mesaj, "Son yayın başladı.");
     }
 
     private void Bitir(bool kazandi, string mesaj, string kayitSatiri = null)

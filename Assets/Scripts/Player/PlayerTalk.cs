@@ -31,7 +31,22 @@ public class PlayerTalk : MonoBehaviour
         if (etkilesim.TasinanEsya != null) return; // Elinde eşya varken E teslim içindir
 
         NPCDialogue npc = EnYakinKonusulabilir();
-        if (npc != null) npc.Konus();
+        Ani ani = EnYakinAni();
+        if (ani != null && (npc == null || Uzaklik(ani) < Uzaklik(npc))) ani.Incele();
+        else if (npc != null) npc.Konus();
+    }
+
+    private float Uzaklik(Component c) => Vector3.Distance(transform.position, c.transform.position);
+
+    private Ani EnYakinAni()
+    {
+        Ani enYakin = null;
+        foreach (Collider c in Physics.OverlapSphere(transform.position, mesafe))
+        {
+            Ani a = c.GetComponent<Ani>();
+            if (a != null && (enYakin == null || Uzaklik(a) < Uzaklik(enYakin))) enYakin = a;
+        }
+        return enYakin;
     }
 
     private NPCDialogue EnYakinKonusulabilir()

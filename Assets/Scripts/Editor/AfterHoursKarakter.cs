@@ -6,7 +6,7 @@ using UnityEngine;
 
 // Editör aracı: Karakter tasarımlarına (Assets/Art/Karakter/TASARIM_*.png) göre renklendirilmiş
 // diorama figürleri kurar. Kapsüller gizlenir; NavMesh, çarpışma ve scriptler aynen kalır.
-public static class AfterHoursKarakter
+public static partial class AfterHoursKarakter
 {
     const string Klasor = "Assets/Art/Karakter/Malzeme";
 
@@ -93,7 +93,7 @@ public static class AfterHoursKarakter
 
         string id = kok.name.Replace("NPC_", "");
         Material ten = Mat(id + "_Ten", k.ten, null, 0.35f);
-        Material sac = Mat(id + "_Sac", k.sac, null, 0.25f);
+        Material sac = Mat(id + "_Sac", k.sac, null, 0.08f);
         Material ust = Mat(id + "_Ust", k.ust, k.ustDoku, 0.15f);
         Material ic = Mat(id + "_Ic", k.ic, null, 0.15f);
         Material alt = Mat(id + "_Alt", k.alt, null, 0.2f);
@@ -109,92 +109,10 @@ public static class AfterHoursKarakter
         g.transform.localPosition = new Vector3(0f, -1f, 0f);
         g.transform.localScale = Vector3.one * k.boy;
 
-        float om = k.omuz;
-
-        // Bacaklar (pivot kalçada)
-        Transform bacakL = Pivot("Bacak_L", g.transform, new Vector3(-0.11f, 0.92f, 0f));
-        Transform bacakR = Pivot("Bacak_R", g.transform, new Vector3(0.11f, 0.92f, 0f));
-        // Her bacak: uyluk + dizde bükülen baldır (diz pivotu kalçanın 0.44 altında)
-        Transform dizL = null, dizR = null;
-        foreach (Transform b in new[] { bacakL, bacakR })
-        {
-            Parca(PrimitiveType.Capsule, "Uyluk", b, new Vector3(0, -0.22f, 0), new Vector3(0.18f, 0.25f, 0.18f), alt);
-            Transform diz = Pivot("Diz", b, new Vector3(0, -0.44f, 0));
-            Parca(PrimitiveType.Capsule, "Baldir", diz, new Vector3(0, -0.2f, 0), new Vector3(0.16f, 0.23f, 0.16f), alt);
-            Parca(PrimitiveType.Cube, "Ayakkabi", diz, new Vector3(0, -0.43f, 0.04f), new Vector3(0.15f, 0.08f, 0.27f), ayk);
-            Parca(PrimitiveType.Cube, "Taban", diz, new Vector3(0, -0.465f, 0.04f), new Vector3(0.16f, 0.025f, 0.28f), tab);
-            if (b == bacakL) dizL = diz; else dizR = diz;
-        }
-
-        // Gövde grubu (zıplar / nefes alır): gövde, kollar, kafa
-        Transform govde = Pivot("Govde", g.transform, Vector3.zero);
-        Parca(PrimitiveType.Cube, "Kalca", govde, new Vector3(0, 0.95f, 0), new Vector3(0.36f * om, 0.16f, 0.22f), alt);
-        float govdeGen = (k.kadin ? 0.40f : 0.44f) * om;
-        Parca(PrimitiveType.Cube, "Ust", govde, new Vector3(0, 1.24f, 0), new Vector3(govdeGen, 0.56f, 0.25f), ust);
-        if (k.uzunPalto)
-            Parca(PrimitiveType.Cube, "PaltoEtek", govde, new Vector3(0, 0.82f, 0), new Vector3(govdeGen * 1.02f, 0.42f, 0.27f), ust);
-        if (k.acikCeket)
-            Parca(PrimitiveType.Cube, "IcGiysi", govde, new Vector3(0, 1.27f, 0.118f), new Vector3(0.15f, 0.5f, 0.02f), ic);
-        else
-            Parca(PrimitiveType.Cube, "Fermuar", govde, new Vector3(0, 1.24f, 0.127f), new Vector3(0.012f, 0.52f, 0.008f), Mat("Ortak_Fermuar", C(150, 150, 150), null, 0.6f));
-        Parca(PrimitiveType.Cube, "Yaka", govde, new Vector3(0, 1.52f, 0), new Vector3(govdeGen * 0.7f, 0.05f, 0.22f), k.acikCeket ? ust : ust);
-        Parca(PrimitiveType.Cylinder, "Boyun", govde, new Vector3(0, 1.58f, 0), new Vector3(0.1f, 0.05f, 0.1f), ten);
-
-        if (k.canta)
-        {
-            Parca(PrimitiveType.Cube, "Canta", govde, new Vector3(0, 1.26f, -0.2f), new Vector3(0.32f, 0.4f, 0.15f), siyah);
-            Parca(PrimitiveType.Cube, "AskiL", govde, new Vector3(-0.12f, 1.3f, 0.128f), new Vector3(0.04f, 0.46f, 0.01f), siyah);
-            Parca(PrimitiveType.Cube, "AskiR", govde, new Vector3(0.12f, 1.3f, 0.128f), new Vector3(0.04f, 0.46f, 0.01f), siyah);
-        }
-
-        // Kollar (pivot omuzda)
-        float kolX = govdeGen * 0.5f + 0.07f;
-        Transform kolL = Pivot("Kol_L", govde, new Vector3(-kolX, 1.47f, 0f));
-        Transform kolR = Pivot("Kol_R", govde, new Vector3(kolX, 1.47f, 0f));
-        foreach (Transform kol in new[] { kolL, kolR })
-        {
-            Transform kolParca = Parca(PrimitiveType.Capsule, "Kol", kol, new Vector3(0, -0.29f, 0), new Vector3(0.13f, 0.31f, 0.13f), ust);
-            if (k.cizgiliKol)
-            {
-                float yan = kol == kolL ? -0.5f : 0.5f;
-                Parca(PrimitiveType.Cube, "Serit", kolParca, new Vector3(yan * 0.95f, 0f, 0f), new Vector3(0.08f, 1.9f, 0.35f), beyaz);
-            }
-            Parca(PrimitiveType.Sphere, "El", kol, new Vector3(0, -0.6f, 0.01f), new Vector3(0.1f, 0.12f, 0.1f), ten);
-        }
-
-        // Kafa
-        Transform kafa = Pivot("Kafa", govde, new Vector3(0, 1.74f, 0));
-        Parca(PrimitiveType.Sphere, "Yuz", kafa, Vector3.zero, new Vector3(0.24f, 0.29f, 0.26f), ten);
-        Parca(PrimitiveType.Sphere, "Burun", kafa, new Vector3(0, -0.01f, 0.13f), new Vector3(0.05f, 0.06f, 0.05f), ten);
-        // Yüz detayları: göz, kaş, kulak
-        Material goz = Mat("Ortak_Goz", C(24, 20, 18), null, 0.7f);
-        Parca(PrimitiveType.Sphere, "GozL", kafa, new Vector3(-0.05f, 0.03f, 0.118f), new Vector3(0.028f, 0.034f, 0.02f), goz);
-        Parca(PrimitiveType.Sphere, "GozR", kafa, new Vector3(0.05f, 0.03f, 0.118f), new Vector3(0.028f, 0.034f, 0.02f), goz);
-        Parca(PrimitiveType.Cube, "KasL", kafa, new Vector3(-0.052f, 0.07f, 0.118f), new Vector3(0.05f, 0.012f, 0.015f), sac);
-        Parca(PrimitiveType.Cube, "KasR", kafa, new Vector3(0.052f, 0.07f, 0.118f), new Vector3(0.05f, 0.012f, 0.015f), sac);
-        Parca(PrimitiveType.Sphere, "KulakL", kafa, new Vector3(-0.122f, 0f, 0f), new Vector3(0.035f, 0.07f, 0.05f), ten);
-        Parca(PrimitiveType.Sphere, "KulakR", kafa, new Vector3(0.122f, 0f, 0f), new Vector3(0.035f, 0.07f, 0.05f), ten);
-        Parca(PrimitiveType.Cube, "Agiz", kafa, new Vector3(0, -0.075f, 0.118f), new Vector3(0.05f, 0.01f, 0.01f), Mat("Ortak_Agiz", C(120, 70, 62), null, 0.3f));
-        float sh = k.sacHacim;
-        Parca(PrimitiveType.Sphere, "Sac", kafa, new Vector3(0, 0.06f, -0.02f), new Vector3(0.27f * sh, 0.21f * sh, 0.29f * sh), sac);
-        if (k.uzunSac)
-        {
-            Parca(PrimitiveType.Sphere, "SacYanL", kafa, new Vector3(-0.1f, -0.06f, -0.03f), new Vector3(0.1f, 0.24f, 0.2f), sac);
-            Parca(PrimitiveType.Sphere, "SacYanR", kafa, new Vector3(0.1f, -0.06f, -0.03f), new Vector3(0.1f, 0.24f, 0.2f), sac);
-            Parca(PrimitiveType.Sphere, "SacArka", kafa, new Vector3(0, -0.05f, -0.09f), new Vector3(0.24f, 0.25f, 0.12f), sac);
-        }
-        if (k.sakal)
-            Parca(PrimitiveType.Sphere, "Sakal", kafa, new Vector3(0, -0.08f, 0.05f), new Vector3(0.2f, 0.14f, 0.18f), sac);
-        if (k.sapka)
-        {
-            Material sp = Mat(id + "_Sapka", C(48, 44, 40), null, 0.2f);
-            Parca(PrimitiveType.Cylinder, "SapkaKenar", kafa, new Vector3(0, 0.1f, 0.01f), new Vector3(0.34f, 0.012f, 0.36f), sp);
-            Parca(PrimitiveType.Cylinder, "SapkaTepe", kafa, new Vector3(0, 0.17f, 0f), new Vector3(0.24f, 0.065f, 0.25f), sp);
-        }
-        if (k.biyik)
-            Parca(PrimitiveType.Cube, "Biyik", kafa, new Vector3(0, -0.06f, 0.125f), new Vector3(0.11f, 0.03f, 0.03f), sac);
-        if (k.gozluk)
-            Parca(PrimitiveType.Cube, "Gozluk", govde, new Vector3(0, 1.43f, 0.13f), new Vector3(0.12f, 0.035f, 0.01f), siyah);
+        // Yüzeyler AfterHoursFigurMesh.cs'te üretilir; pivotlar animasyon için aynı kalır.
+        Transform bacakL, bacakR, dizL, dizR, govde, kolL, kolR, kafa;
+        FigurYuzeyleri(id, g.transform, k, ten, sac, ust, ic, alt, ayk, tab, siyah, beyaz,
+            out bacakL, out bacakR, out dizL, out dizR, out govde, out kolL, out kolR, out kafa);
 
         // Gölge lekesi yok: URP gölgesi zaten düşüyor.
         FigurAnimasyonu anim = g.AddComponent<FigurAnimasyonu>();

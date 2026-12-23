@@ -83,7 +83,7 @@ public static class AfterHoursEsya
     }
 
     // ---- Kaset ----
-    static void Kaset(GameObject g, string etiket)
+    public static void Kaset(GameObject g, string etiket)
     {
         if (g == null) return;
         Temizle(g);

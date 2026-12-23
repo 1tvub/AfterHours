@@ -112,6 +112,7 @@ public class SabotajciAI : MonoBehaviour
         return f.magnitude <= mesafe;
     }
 
+    public bool IlkPlanBitti => !fisilti && sira > 0;
     private bool fisilti;
 
     private void Update()
@@ -151,7 +152,7 @@ public class SabotajciAI : MonoBehaviour
         }
 
         Vector3 fark = p.hedef.position - transform.position; fark.y = 0f;
-        if (fark.magnitude <= 1.8f && agent.velocity.sqrMagnitude < 0.04f) takilma += Time.deltaTime; else takilma = 0f;
+        if (fark.magnitude <= 2.4f && agent.velocity.sqrMagnitude < 0.04f) takilma += Time.deltaTime; else takilma = 0f;
         bool vardi = (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.15f && fark.magnitude <= 1.0f) || takilma > 0.6f;
         if (vardi) Dene(p);
     }
@@ -173,8 +174,19 @@ public class SabotajciAI : MonoBehaviour
         }
 
         NavMeshPath yol = new NavMeshPath();
-        bool bulundu = agent.CalculatePath(p.hedef.position, yol);
-        if (!bulundu || yol.status != NavMeshPathStatus.PathComplete)
+        // Hedefte biri duruyorsa NavMesh orada oyulur: en yakın yürünebilir noktayı hedefle
+        Vector3 hedefNokta = p.hedef.position;
+        if (NavMesh.SamplePosition(p.hedef.position, out NavMeshHit yakinNokta, 2.2f, NavMesh.AllAreas)) hedefNokta = yakinNokta.position;
+        bool bulundu = agent.CalculatePath(hedefNokta, yol);
+        // Oyuncu (ya da başka biri) tam hedef noktada duruyorsa yol "eksik" görünür: hedefin dibine kadar
+        // gidilebiliyorsa bu bir engel değildir, yanına gelip işine bakar.
+        if (bulundu && yol.status == NavMeshPathStatus.PathPartial && yol.corners.Length > 0)
+        {
+            Vector3 son = yol.corners[yol.corners.Length - 1] - p.hedef.position; son.y = 0f;
+            if (son.magnitude > 2.2f) bulundu = false;
+        }
+        else if (yol.status != NavMeshPathStatus.PathComplete) bulundu = false;
+        if (!bulundu)
         {
             bool g2 = OyuncuGoruyor(transform.position, gorusMesafesi);
             Kaydet(g2, ad + " yolu kapalı buldu, " + p.ad.ToLower() + " planından vazgeçti.", null);

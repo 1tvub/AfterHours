@@ -6,13 +6,40 @@ using UnityEngine;
 public class InteractionPrompt : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI ipucuText;
-    [SerializeField] private float mesafe = 1.6f;
+    [SerializeField] private float mesafe = 1.8f;
 
     private PlayerInteraction etkilesim;
 
     private void Awake()
     {
         etkilesim = GetComponent<PlayerInteraction>();
+    }
+
+    private RectTransform zemin;
+
+    private void Start()
+    {
+        // Yazının arkasına, uzunluğuna göre ayarlanan koyu bir şerit
+        GameObject g = new GameObject("IpucuZemin", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        g.transform.SetParent(ipucuText.transform.parent, false);
+        g.transform.SetSiblingIndex(ipucuText.transform.GetSiblingIndex());
+        zemin = (RectTransform)g.transform;
+        zemin.anchorMin = ipucuText.rectTransform.anchorMin;
+        zemin.anchorMax = ipucuText.rectTransform.anchorMax;
+        zemin.pivot = ipucuText.rectTransform.pivot;
+        UnityEngine.UI.Image im = g.GetComponent<UnityEngine.UI.Image>();
+        im.color = new Color(0.06f, 0.043f, 0.035f, 0.78f);
+        im.raycastTarget = false;
+    }
+
+    private void LateUpdate()
+    {
+        bool var = !string.IsNullOrEmpty(ipucuText.text);
+        zemin.gameObject.SetActive(var);
+        if (!var) return;
+        Vector2 b = ipucuText.GetPreferredValues(ipucuText.text, ipucuText.rectTransform.rect.width, 0f);
+        zemin.sizeDelta = b + new Vector2(52f, 24f);
+        zemin.anchoredPosition = ipucuText.rectTransform.anchoredPosition - new Vector2(0f, 12f);
     }
 
     private void Update()
@@ -57,6 +84,7 @@ public class InteractionPrompt : MonoBehaviour
         bool gorevAktif = GameClock.Instance == null || GameClock.Instance.Calisiyor;
         if (tasinabilir) tuslar = gorevAktif ? "<color=#CB914C>[F]</color> Al" : "<color=#8A7A68>Görev başlamadan alınamaz</color>";
         else if (konusulabilir) tuslar = "<color=#CB914C>[E]</color> Konuş";
+        else if (enYakin.GetComponent<Ani>() != null) tuslar = "<color=#CB914C>[E]</color> İncele";
 
         ipucuText.text = enYakin.Etiket + (tuslar != "" ? "\n<size=85%>" + tuslar + "</size>" : "");
     }

@@ -62,6 +62,7 @@ public class TusPaneli : MonoBehaviour
         x = Grup("KONUŞ", "E", Key.E, x, b, alt);
         x = Grup("AL\nBIRAK", "F", Key.F, x, b, alt);
         x = Grup("DEFTER", "H", Key.H, x, b, alt);
+        if (FindAnyObjectByType<AkisPaneli>() != null) x = Grup("AKIŞ", "Q", Key.Q, x, b, alt);
         x = Grup("GERİ\nSAR", "R", Key.R, x, b, alt);
         Grup("HARİTA", "Tab", Key.Tab, x, b * 1.4f, alt);
     }

@@ -16,6 +16,8 @@ public class IntroSinematik : MonoBehaviour
         public Vector2 odak = new Vector2(0.5f, 0.5f);  // Yavaş yaklaşmanın merkezi (0-1)
         [TextArea] public string altyazi;
         public string ipucu;                            // ör. "Kaseti al"
+        public string kosul;                            // GecmisEtkisi.Uygun: boş = her zaman
+        public Color ton = Color.white;                 // 2026 değiştikçe soğuktan sıcağa
     }
 
     [SerializeField] private Image goruntu;
@@ -38,11 +40,15 @@ public class IntroSinematik : MonoBehaviour
     [SerializeField] private string tarihAltYazisi = "Pasajın son gecesi.";
     [SerializeField] private bool bozulmaVar = true;          // Epilogda kaset bozulmadan biter
 
+    [SerializeField] private bool yeniOyun = false;           // Açılış: önceki oyunun etkilerini sil
+    [SerializeField] private bool ozetGoster = false;         // Epilog: bulunan anılar
+
     private bool gecildi;
 
     private void Start()
     {
         Time.timeScale = 1f;
+        if (yeniOyun) GecmisEtkisi.Sifirla();
         tarihText.text = "";
         tarihAltText.text = "";
         ipucuText.text = "";
@@ -63,11 +69,13 @@ public class IntroSinematik : MonoBehaviour
     private IEnumerator Akis()
     {
         karartma.alpha = 1f;
+        adimlar = System.Array.FindAll(adimlar, x => GecmisEtkisi.Uygun(x.kosul));
 
         for (int i = 0; i < adimlar.Length; i++)
         {
             Adim a = adimlar[i];
             goruntu.sprite = a.gorsel;
+            goruntu.color = a.ton.a < 0.01f ? Color.white : a.ton;
             goruntu.rectTransform.pivot = a.odak;
             goruntu.rectTransform.localScale = Vector3.one;
             altyaziText.text = "";
@@ -116,8 +124,10 @@ public class IntroSinematik : MonoBehaviour
             yield return Bekle(0.6f);
             yield return Daktilo(tarihText, tarihYazisi, 14f);
             yield return Bekle(0.4f);
-            yield return Daktilo(tarihAltText, tarihAltYazisi, 26f);
-            yield return Bekle(bozulmaVar ? 1.8f : 3.5f);
+            string alt = tarihAltYazisi;
+            if (ozetGoster) alt += "\nAnılar " + GecmisEtkisi.AniSayisi + "/" + GecmisEtkisi.ToplamAni + (GecmisEtkisi.Var("selim") ? "  ·  Selim affedildi" : "  ·  Selim'in hikâyesi yarım kaldı");
+            yield return Daktilo(tarihAltText, alt, 26f);
+            yield return Bekle(bozulmaVar ? 1.8f : 5f);
         }
 
         SceneManager.LoadScene(sonrakiSahne);

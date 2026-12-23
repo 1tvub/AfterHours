@@ -9,6 +9,28 @@ public class Gun2Test : MonoBehaviour
 
     public static void Kazan() => Baslat(true);
     public static void Bilmeden() => Baslat(false);
+    public static void Selim() { Bekle = 0.4f; new GameObject("SelimTest").AddComponent<Gun2Test>().selimYolu = true; }
+    public static void KayitSelim() { Bekle = 2.4f; new GameObject("SelimTest").AddComponent<Gun2Test>().selimYolu = true; }
+    private bool selimYolu;
+
+    // Usta'nın tezgâhından demoyu al, buluşma bitince Selim'e ver
+    IEnumerator SelimYolu()
+    {
+        Isinla(9.0f, 2.7f);
+        yield return new WaitForSeconds(2.5f);
+        CarryableObject demo = GameObject.Find("Selim_Demo").GetComponent<CarryableObject>();
+        Isinla(8.6f, -5.4f);
+        demo.Tut(GameObject.Find("Player").transform.Find("TutmaNoktasi"));
+        ItemReceiver s = GameObject.Find("NPC_Sabotajci").GetComponent<ItemReceiver>();
+        Log("buluşma öncesi kabul=" + s.KabulEderMi(demo));
+        while (!s.KabulEderMi(demo) && GameClock.Instance.Zaman < 60f) yield return null;
+        yield return new WaitForSeconds(0.8f);
+        Log("Selim'e veriliyor");
+        s.TeslimAl(demo);
+        yield return new WaitForSeconds(6f);
+        Log("etki selim=" + GecmisEtkisi.Var("selim"));
+    }
+
     public static void KayitKazan() { Bekle = 2.6f; Baslat(true); }
     public static void KayitBilmeden() { Bekle = 2.6f; Baslat(false); }
 
@@ -54,6 +76,7 @@ public class Gun2Test : MonoBehaviour
         GameObject.Find("NPC_DJ").GetComponent<NPCDialogue>().Konus();
         while (!GameClock.Instance.Calisiyor) yield return null;
         Log("saat başladı");
+        if (selimYolu) { yield return SelimYolu(); yield break; }
         if (fisiltiyiDinle) Isinla(7.5f, -4.2f);
         while (GameClock.Instance.Zaman < 14f) yield return null;
         if (fisiltiyiDinle) while (DialogueUI.Instance.Acik) yield return null;

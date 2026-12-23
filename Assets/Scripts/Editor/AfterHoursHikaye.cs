@@ -12,7 +12,7 @@ using UnityEngine.UI;
 //  Gün 1 · Sabotaj         → Level_Sabotaj    : (AfterHoursSabotaj.Kur) + etiket, sonraki gün
 //  Gün 2 · Köstebek        → Level_Kostebek   : kurye Selim'e çalışıyor
 //  Epilog 2026             → 02_Epilog_2026   : kaset sonuna kadar çalar
-public static class AfterHoursHikaye
+public static partial class AfterHoursHikaye
 {
     const string Baslangic = "Assets/Scenes/Level_SonYayin.unity";
     const string Gun1 = "Assets/Scenes/Level_Sabotaj.unity";

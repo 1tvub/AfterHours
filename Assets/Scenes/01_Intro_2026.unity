@@ -1333,16 +1333,22 @@ MonoBehaviour:
   adimlar:
   - gorsel: {fileID: 21300000, guid: a9dd10647f55e6e4cb41bbbd0dbbf31c, type: 3}
     odak: {x: 0.505, y: 0.22}
-    altyazi: "2026. Pasaj yar\u0131n y\u0131k\u0131l\u0131yor.\nUsta'n\u0131n tezg\xE2h\u0131 yirmi iki y\u0131ld\u0131r ayn\u0131 yerde bekliyor."
+    altyazi: "2026. I\u015F\u0131k Pasaj\u0131 yar\u0131n y\u0131k\u0131l\u0131yor. Kap\u0131s\u0131 yirmi iki y\u0131ld\u0131r m\xFCh\xFCrl\xFC.\nBir zamanlar bu tezg\xE2hta \xE7\u0131rakt\u0131m."
     ipucu: Kaseti al
+    kosul: 
+    ton: {r: 0.66, g: 0.74, b: 0.86, a: 1}
   - gorsel: {fileID: 21300000, guid: 423f522b43294f0439bf724eb2fcb82f, type: 3}
     odak: {x: 0.51, y: 0.43}
-    altyazi: "13.12.2004 \u2014 Son Yay\u0131n.\nPasaj\u0131n son gecesi. O gece m\xFCzik kesilmi\u015Fti."
+    altyazi: "13.12.2004, Son Yay\u0131n. Canl\u0131 yay\u0131n\u0131 \u015Fehir duysayd\u0131 pasaj kurtulabilirdi.\nM\xFCzik yar\u0131da kesildi. Kimse duymad\u0131."
     ipucu: "Oynat\u0131c\u0131ya tak"
+    kosul: 
+    ton: {r: 0.66, g: 0.74, b: 0.86, a: 1}
   - gorsel: {fileID: 21300000, guid: 76c92d1a121c61f4281e681994cb7ab2, type: 3}
     odak: {x: 0.74, y: 0.34}
-    altyazi: "Hi\xE7 dinlemeye cesaret edemedi\u011Fim kay\u0131t."
+    altyazi: "O gece burada de\u011Fildim. Usta beni erkenden eve yollam\u0131\u015Ft\u0131.\nNe oldu\u011Funu hi\xE7 \xF6\u011Frenemedim."
     ipucu: Play
+    kosul: 
+    ton: {r: 0.66, g: 0.74, b: 0.86, a: 1}
   bozulmaKareleri:
   - {fileID: 21300000, guid: 25320a58bd768e843a661b0938fc38c4, type: 3}
   - {fileID: 21300000, guid: e8f17a1d07e266e42b1c186330e99447, type: 3}
@@ -1364,8 +1370,10 @@ MonoBehaviour:
   statik: {fileID: 8300000, guid: 0a6e01cfca5d6374ab8f91e988318c87, type: 3}
   sonrakiSahne: Level_SonYayin
   tarihYazisi: "13 ARALIK 2004 \xB7 23:41"
-  tarihAltYazisi: "Pasaj\u0131n son gecesi."
+  tarihAltYazisi: "Bu kez oradas\u0131n."
   bozulmaVar: 1
+  yeniOyun: 1
+  ozetGoster: 0
 --- !u!114 &2036236699
 MonoBehaviour:
   m_ObjectHideFlags: 0

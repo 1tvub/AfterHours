@@ -15,8 +15,14 @@ EditorBuildSettings:
     path: Assets/Scenes/Level_SonYayin.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
+    path: Assets/Scenes/01b_2026_Ara1.unity
+    guid: ed1f49c0a416a344d884e0c7a3f4f0eb
+  - enabled: 1
     path: Assets/Scenes/Level_Sabotaj.unity
     guid: 6193536b0fec92045a77f1aac6bf16b5
+  - enabled: 1
+    path: Assets/Scenes/01c_2026_Ara2.unity
+    guid: 6ade8c2f583cb17448a52af548771593
   - enabled: 1
     path: Assets/Scenes/Level_Kostebek.unity
     guid: 889f301811273dc42bc27ee7b96e3ae3
