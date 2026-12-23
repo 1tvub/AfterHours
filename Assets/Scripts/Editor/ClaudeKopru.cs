@@ -182,6 +182,10 @@ public static class ClaudeKopru
                 IpucuDefteri.Ekle(arg);
                 Yaz("ipucuekle " + arg);
                 break;
+            case "rehber":
+                Rehber.Ilerlet(int.Parse(arg));
+                Yaz("rehber " + arg);
+                break;
             case "ipucu":
                 TimeLoopManager.Instance.IpucuAcKapa();
                 Yaz("ipucu");

@@ -24,6 +24,9 @@ public class Rehber : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Sifirla() { ogrenilen = 0; acilisGosterildi = false; }
 
+    // Test/video: kalıcı adımları ilerlet
+    public static void Ilerlet(int seviye) { ogrenilen = Mathf.Max(ogrenilen, seviye); }
+
     private Transform oyuncu;
     private PlayerInteraction etkilesim;
     private Vector3 baslangic;

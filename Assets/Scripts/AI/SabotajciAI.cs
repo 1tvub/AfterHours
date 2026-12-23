@@ -170,6 +170,8 @@ public class SabotajciAI : MonoBehaviour
         {
             case PlanTuru.Pano: return "elektrik panosuna";
             case PlanTuru.Kablo: return "sahnenin ses kablosuna";
+            case PlanTuru.Bulusma: return "pasaj girişine";
+            case PlanTuru.Degistir: return "DJ'in masasındaki kasete";
             default: return "müzik dükkânındaki kasete";
         }
     }
