@@ -31,6 +31,13 @@ public class ItemReceiver : MonoBehaviour
         return false;
     }
 
+    // Olay tetiklemeden eşyayı eline alır (final sahnesi)
+    public void Al(CarryableObject esya)
+    {
+        elindekiEsya = esya;
+        esya.Tut(tutmaNoktasi);
+    }
+
     public void TeslimAl(CarryableObject esya)
     {
         elindekiEsya = esya;

@@ -7,6 +7,7 @@ using UnityEngine.InputSystem;
 public class KameraYonetmeni : MonoBehaviour
 {
     public static bool Kapali = false;   // Test/video araçları kamerayı kendisi yönetirken
+    public static Transform GeciciHedef;  // Final sahnesinde kamera DJ'i izler
 
     [SerializeField] private Transform oyuncu;
     [SerializeField] private float yakinBoyut = 4.4f;
@@ -23,7 +24,7 @@ public class KameraYonetmeni : MonoBehaviour
     private bool yakinda;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void Sifirla() => Kapali = false;
+    private static void Sifirla() { Kapali = false; GeciciHedef = null; }
 
     private void Start()
     {
@@ -65,7 +66,7 @@ public class KameraYonetmeni : MonoBehaviour
         }
         else
         {
-            Vector3 p = oyuncu.position;
+            Vector3 p = (GeciciHedef != null ? GeciciHedef : oyuncu).position;
             hedefKonum = new Vector3(Mathf.Clamp(p.x, sinirX.x, sinirX.y), genelKonum.y, Mathf.Clamp(p.z, sinirZ.x, sinirZ.y));
             hedefBoyut = yakinBoyut;
         }

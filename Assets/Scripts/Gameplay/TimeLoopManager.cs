@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -223,7 +224,7 @@ public class TimeLoopManager : MonoBehaviour
         if (kalan <= 0f && yayinSaatindeKontrol)
         {
             if (KasetHazir && sesSistemiHazir && Hedef3Tamam)
-                Bitir(true, kazanmaMesaji, "Son yayın başladı.");
+                Kazan();
             else if (!KasetHazir)
                 Bitir(false, kasetYokMesaji, "Yayın başlamadı.");
             else if (!Hedef3Tamam && !string.IsNullOrEmpty(hedef3EksikMesaji))
@@ -289,12 +290,12 @@ public class TimeLoopManager : MonoBehaviour
             bool sabotajciBitti = SabotajciAI.Instance == null || SabotajciAI.Instance.Tamamlandi;
             if (!oyunBitti && KasetHazir && sesSistemiHazir && Hedef3Tamam && sabotajciBitti &&
                 GameClock.Instance != null && GameClock.Instance.Calisiyor)
-                Bitir(true, kazanmaMesaji, "Son yayın başladı.");
+                Kazan();
             return;
         }
         if (dogruKayitDJde && sesSistemiHazir)
         {
-            Bitir(true, kazanmaMesaji, "Son yayın başladı.");
+            Kazan();
         }
     }
 
@@ -404,9 +405,64 @@ public class TimeLoopManager : MonoBehaviour
         if (bildirimSayaci <= 0f) bildirimText.text = "";
     }
 
+    // ---------- Final: DJ sahneye çıkar, kaseti alır, yayın başlar ----------
+    private bool finalde;
+
+    private void Kazan()
+    {
+        if (oyunBitti || finalde) return;
+        finalde = true;
+        StartCoroutine(Final());
+    }
+
+    private IEnumerator Final()
+    {
+        if (GameClock.Instance != null) GameClock.Instance.Durdur();
+        NPCRoutine r = djRutin != null ? djRutin : (dj != null ? dj.Rutin : null);
+        if (r == null) { Bitir(true, kazanmaMesaji, "Son yayın başladı."); yield break; }
+
+        CarryableObject cd = dj != null && dj.ElindekiEsya != null && dj.ElindekiEsya.EsyaAdi == "DogruCD" ? dj.ElindekiEsya : null;
+        if (cd == null)
+            foreach (CarryableObject c in FindObjectsByType<CarryableObject>(FindObjectsSortMode.None))
+                if (c.EsyaAdi == "DogruCD") { cd = c; break; }
+
+        GameObject su = GameObject.Find("WP_SahneUstu");
+        Transform sahne = su != null ? su.transform : sahneNoktasi;
+        r.RutiniDurdur();
+        KameraYonetmeni.GeciciHedef = r.transform;
+        Bildir("Her şey hazır. DJ sahneye çıkıyor…");
+
+        if (sahne != null)
+        {
+            r.HedefeGit(sahne);
+            float sure = 0f;
+            while (sure < 15f)
+            {
+                Vector3 d = r.transform.position - sahne.position; d.y = 0f;
+                if (d.magnitude < 0.9f) break;
+                sure += Time.deltaTime;
+                yield return null;
+            }
+        }
+
+        yield return new WaitForSeconds(0.4f);
+        if (cd != null && dj != null && dj.ElindekiEsya != cd)
+        {
+            if (dj.ElindekiEsya != null) dj.ElindekiEsya.gameObject.SetActive(false);
+            dj.Al(cd);
+            dogruKayitDJde = true;
+            if (LoopLog.Instance != null) LoopLog.Instance.Ekle("DJ kaseti aldı.");
+        }
+        Bildir("♪ Son yayın başlıyor");
+        yield return new WaitForSeconds(1.6f);
+        KameraYonetmeni.GeciciHedef = null;
+        Bitir(true, kazanmaMesaji, "Son yayın başladı.");
+    }
+
     private void Bitir(bool kazandi, string mesaj, string kayitSatiri = null)
     {
         if (oyunBitti) return;
+        if (finalde && !kazandi) return;
         oyunBitti = true;
 
         GameClock.Instance.Durdur();

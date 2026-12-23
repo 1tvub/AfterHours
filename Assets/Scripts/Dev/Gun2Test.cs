@@ -18,6 +18,12 @@ public class Gun2Test : MonoBehaviour
         t.fisiltiyiDinle = dinle;
     }
 
+    public static void EkipmanVer()
+    {
+        foreach (CarryableObject c in FindObjectsByType<CarryableObject>(FindObjectsSortMode.None))
+            if (c.EsyaAdi == "Ekipman") { GameObject.Find("NPC_Teknisyen").GetComponent<ItemReceiver>().TeslimAl(c); return; }
+    }
+
     void Log(string s) => Debug.Log("[Gun2Test] t=" + (GameClock.Instance != null ? GameClock.Instance.Zaman.ToString("0.0") : "-") + " " + s);
 
     void Isinla(float x, float z)
