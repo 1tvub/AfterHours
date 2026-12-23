@@ -28,6 +28,12 @@ public static class OyunBaslangic
         EditorSceneManager.playModeStartScene = acik ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuYolu);
     }
 
+    public static void ArkaPlan()
+    {
+        PlayerSettings.runInBackground = true;
+        ClaudeKopru.Yaz("runInBackground = " + PlayerSettings.runInBackground);
+    }
+
     [MenuItem(SecenekMenu)]
     private static void Degistir()
     {

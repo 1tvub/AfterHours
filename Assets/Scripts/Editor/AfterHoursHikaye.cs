@@ -111,6 +111,7 @@ public static class AfterHoursHikaye
         foreach (Rehber eski in Object.FindObjectsByType<Rehber>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             Object.DestroyImmediate(eski.gameObject);
         TimeLoopManager t = Object.FindAnyObjectByType<TimeLoopManager>(FindObjectsInactive.Include);
+        AfterHoursEsya.Kasetler();
         Ayarla(t, "bolumEtiketi", "GÜN 1");
         Ayarla(t, "sonrakiSahne", "Level_Kostebek");
         Ayarla(t, "kazanmaMesaji", "Gece yarısı. İlk notalar hoparlörlerden yükseldi.\nSelim eli boş çıktı. Ama kapıdan çıkarken birine göz kırptı…");
@@ -185,6 +186,7 @@ public static class AfterHoursHikaye
         so.FindProperty("ad").stringValue = "Kurye";
         so.FindProperty("cikis").objectReferenceValue = wpKuryeDinlen;
         so.FindProperty("tanikMesafesi").floatValue = 3.6f;
+        so.FindProperty("gorusMesafesi").floatValue = 5.5f;
         SerializedProperty pl = so.FindProperty("planlar");
         pl.arraySize = 2;
         Plan(pl.GetArrayElementAtIndex(0), "Buluşma", SabotajciAI.PlanTuru.Bulusma, 6f, 30f, wpBulusma, selim.transform, null, null, false,

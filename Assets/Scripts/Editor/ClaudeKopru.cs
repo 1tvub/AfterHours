@@ -135,8 +135,14 @@ public static class ClaudeKopru
             {
                 // "yerlestir <eşya> <yuva>": eşyayı yuvaya koyar (oyuncunun F ile yerleştirmesi gibi)
                 string[] pa = arg.Split(' ');
-                CarryableObject es = GameObject.Find(pa[0]).GetComponent<CarryableObject>();
-                GameObject.Find(pa[1]).GetComponent<PlacementSlot>().Yerlestir(es);
+                CarryableObject es = null;
+                foreach (var c in UnityEngine.Object.FindObjectsByType<CarryableObject>(FindObjectsSortMode.None)) if (c.name.Trim() == pa[0]) es = c;
+                PlacementSlot sl = null;
+                foreach (var c in UnityEngine.Object.FindObjectsByType<PlacementSlot>(FindObjectsSortMode.None)) if (c.name.Trim() == pa[1]) sl = c;
+                GameObject el = new GameObject("_el");
+                es.Tut(el.transform);      // önceki yuvadan çıkar (oyuncu eline almış gibi)
+                sl.Yerlestir(es);
+                UnityEngine.Object.Destroy(el);
                 Yaz("yerlestir " + arg);
                 break;
             }
@@ -163,6 +169,18 @@ public static class ClaudeKopru
             }
             case "durum":
                 Yaz("durum playing=" + EditorApplication.isPlaying + " paused=" + EditorApplication.isPaused + " frame=" + Time.frameCount + " t=" + Time.time.ToString("0.0") + " ts=" + Time.timeScale + " focus=" + UnityEditorInternal.InternalEditorUtility.isApplicationActive);
+                break;
+            case "ver":
+            {
+                string[] pa = arg.Split(' ');
+                CarryableObject es = GameObject.Find(pa[0]).GetComponent<CarryableObject>();
+                GameObject.Find(pa[1]).GetComponent<ItemReceiver>().TeslimAl(es);
+                Yaz("ver " + arg);
+                break;
+            }
+            case "ipucuekle":
+                IpucuDefteri.Ekle(arg);
+                Yaz("ipucuekle " + arg);
                 break;
             case "ipucu":
                 TimeLoopManager.Instance.IpucuAcKapa();
