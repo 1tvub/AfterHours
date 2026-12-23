@@ -12,6 +12,7 @@ public class Kaydedici : MonoBehaviour
     public int fps = 24;
     public int buyutme = 3;
     private int sayac;
+    public int Sayac => sayac;
 
     public static void Baslat(string klasor, int kare, int fps, int buyutme)
     {

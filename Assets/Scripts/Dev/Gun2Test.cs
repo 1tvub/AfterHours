@@ -16,7 +16,7 @@ public class Gun2Test : MonoBehaviour
     // Usta'nın tezgâhından demoyu al, buluşma bitince Selim'e ver
     IEnumerator SelimYolu()
     {
-        Isinla(9.0f, 2.7f);
+        Isinla(8.0f, 2.7f);
         yield return new WaitForSeconds(2.5f);
         CarryableObject demo = GameObject.Find("Selim_Demo").GetComponent<CarryableObject>();
         Isinla(8.6f, -5.4f);

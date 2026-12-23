@@ -35,7 +35,8 @@ public class CarryableObject : MonoBehaviour
         float yarimYukseklik = transform.localScale.y * 0.5f;
         Vector3 isinBaslangici = nokta + Vector3.up * 2f;
 
-        if (Physics.Raycast(isinBaslangici, Vector3.down, out RaycastHit hit, 10f))
+        if (col != null) col.enabled = false; // Işın kendi üstüne çarpıp eşyayı havada bırakmasın
+        if (Physics.Raycast(isinBaslangici, Vector3.down, out RaycastHit hit, 10f, ~0, QueryTriggerInteraction.Ignore))
         {
             transform.position = hit.point + Vector3.up * yarimYukseklik;
         }

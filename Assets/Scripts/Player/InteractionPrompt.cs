@@ -34,7 +34,7 @@ public class InteractionPrompt : MonoBehaviour
 
     private void LateUpdate()
     {
-        bool var = !string.IsNullOrEmpty(ipucuText.text);
+        bool var = !string.IsNullOrEmpty(ipucuText.text) && Time.timeScale > 0f;
         zemin.gameObject.SetActive(var);
         if (!var) return;
         Vector2 b = ipucuText.GetPreferredValues(ipucuText.text, ipucuText.rectTransform.rect.width, 0f);

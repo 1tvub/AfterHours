@@ -255,9 +255,10 @@ public static class AfterHoursGorsel
     static void Tezgahlar(Transform kok)
     {
         // Plakçı tezgâhı (merkez -8,4; üst 1.0): plak kasası, dik duran renkli kapaklar
-        Transform p = Grup("PlakKasalari", kok, new Vector3(-9.05f, 1f, 4.05f));
+        Transform p = Grup("PlakKasalari", kok, new Vector3(-5.3f, 0.5f, 6.9f));
         Material ahsap = M("Kasa_Ahsap", new Color32(122, 78, 44, 255), 0.25f, 0f);
         Color32[] kapak = { new Color32(196, 74, 48, 255), new Color32(226, 172, 78, 255), new Color32(54, 96, 112, 255), new Color32(222, 208, 176, 255), new Color32(96, 56, 92, 255), new Color32(70, 110, 72, 255), new Color32(36, 34, 40, 255) };
+        Kutu(p, new Vector3(0.31f, -0.25f, 0), new Vector3(1.3f, 0.5f, 0.62f), ahsap);
         for (int k = 0; k < 2; k++)
         {
             float kx = k * 0.62f;
@@ -269,7 +270,7 @@ public static class AfterHoursGorsel
                 Kutu(p, new Vector3(kx, 0.21f + (i * 7 % 3) * 0.012f, -0.2f + i * 0.05f), new Vector3(0.44f, 0.36f, 0.016f), M("Kapak_" + ((i + k * 3) % kapak.Length), kapak[(i + k * 3) % kapak.Length], 0.35f, 0f)).localRotation = Quaternion.Euler(-9f, 0, 0);
         }
         // Usta'nın tezgâhı (merkez 8,4): alet, havya, sökülmüş radyo
-        Transform u = Grup("UstaTezgahi", kok, new Vector3(8f, 1f, 4.1f));
+        Transform u = Grup("UstaTezgahi", kok, new Vector3(9.0f, 1f, 4.1f));
         Material koyu = M("Sahne_Koyu", new Color32(26, 24, 26, 255), 0.45f, 0.2f);
         Material metal = M("Sahne_Metal", new Color32(168, 168, 172, 255), 0.75f, 0.8f);
         Material pcb = M("Usta_Devre", new Color32(34, 92, 58, 255), 0.5f, 0f);
@@ -418,6 +419,8 @@ public static class AfterHoursGorsel
             p.GetArrayElementAtIndex(i).FindPropertyRelative("konusan").stringValue = "Selim";
             p.GetArrayElementAtIndex(i).FindPropertyRelative("gorsel").objectReferenceValue = sp;
             so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(d);
+            EditorSceneManager.MarkSceneDirty(d.gameObject.scene);
             EditorSceneManager.SaveOpenScenes();
         }
         ClaudeKopru.Yaz("Selim portresi bağlandı: " + (sp != null));

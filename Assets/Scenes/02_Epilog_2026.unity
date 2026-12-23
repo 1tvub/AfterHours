@@ -1331,7 +1331,7 @@ MonoBehaviour:
   tarihText: {fileID: 292998192}
   tarihAltText: {fileID: 1262313259}
   adimlar:
-  - gorsel: {fileID: 21300000, guid: 76c92d1a121c61f4281e681994cb7ab2, type: 3}
+  - gorsel: {fileID: 21300000, guid: 05d983d9b7cefba4397bd19e354f5e33, type: 3}
     odak: {x: 0.505, y: 0.22}
     altyazi: "2026. Kaset sonuna kadar \xE7al\u0131yor. O gece yay\u0131n\u0131 b\xFCt\xFCn \u015Fehir duydu;\nsabah m\xFCh\xFCr memurlar\u0131 geldi\u011Finde kap\u0131da d\xF6rt y\xFCz ki\u015Fi vard\u0131."
     ipucu: Dinle
@@ -1343,43 +1343,43 @@ MonoBehaviour:
     ipucu: "\u0130\xE7eri gir"
     kosul: 
     ton: {r: 1, g: 0.97, b: 0.9, a: 1}
-  - gorsel: {fileID: 21300000, guid: 423f522b43294f0439bf724eb2fcb82f, type: 3}
+  - gorsel: {fileID: 21300000, guid: ab5932a30f1f70c44b6796a254b666d5, type: 3}
     odak: {x: 0.74, y: 0.34}
     altyazi: "Kurye borcunu saklamay\u0131 b\u0131rakt\u0131, pasaj ona sahip \xE7\u0131kt\u0131.\nM\xFCzik d\xFCkk\xE2n\u0131n\u0131 bug\xFCn o a\xE7\u0131yor."
     ipucu: Dinle
     kosul: 
     ton: {r: 1, g: 0.97, b: 0.9, a: 1}
-  - gorsel: {fileID: 21300000, guid: 423f522b43294f0439bf724eb2fcb82f, type: 3}
+  - gorsel: {fileID: 21300000, guid: ab5932a30f1f70c44b6796a254b666d5, type: 3}
     odak: {x: 0.74, y: 0.34}
     altyazi: "Selim m\xFCteahhidin i\u015Fini o gece b\u0131rakt\u0131. \u201CGece Treni\u201D bu ak\u015Fam yine sahnede.\nAfi\u015Fin alt\u0131nda Usta'n\u0131n el yaz\u0131s\u0131: \u201CHakl\u0131yd\u0131n.\u201D"
     ipucu: Dinle
     kosul: selim
     ton: {r: 1, g: 0.97, b: 0.9, a: 1}
-  - gorsel: {fileID: 21300000, guid: 423f522b43294f0439bf724eb2fcb82f, type: 3}
+  - gorsel: {fileID: 21300000, guid: ab5932a30f1f70c44b6796a254b666d5, type: 3}
     odak: {x: 0.74, y: 0.34}
     altyazi: "Selim'i o geceden sonra g\xF6ren olmad\u0131.\nUsta'n\u0131n \xE7ekmecesinde sahibine hi\xE7 ula\u015Fmam\u0131\u015F bir demo kaseti duruyor."
     ipucu: Dinle
     kosul: '!selim'
     ton: {r: 0.84, g: 0.86, b: 0.88, a: 1}
-  - gorsel: {fileID: 21300000, guid: a9dd10647f55e6e4cb41bbbd0dbbf31c, type: 3}
+  - gorsel: {fileID: 21300000, guid: 500e70f470f957b4b9d10226a285efdb, type: 3}
     odak: {x: 0.74, y: 0.34}
     altyazi: "Duvarda, 1999 foto\u011Fraf\u0131n\u0131n yan\u0131nda yeni bir \xE7er\xE7eve: 13 Aral\u0131k 2004.\nKalabal\u0131\u011F\u0131n ortas\u0131nda ben de var\u0131m."
     ipucu: "Yakla\u015F"
     kosul: 
     ton: {r: 1, g: 0.97, b: 0.9, a: 1}
-  - gorsel: {fileID: 21300000, guid: 423f522b43294f0439bf724eb2fcb82f, type: 3}
+  - gorsel: {fileID: 21300000, guid: ab5932a30f1f70c44b6796a254b666d5, type: 3}
     odak: {x: 0.74, y: 0.34}
     altyazi: "Kasetin sonunda Usta'n\u0131n sesi:\n\u201CM\xFCzik susmad\u0131, de\u011Fil mi? Senin orada oldu\u011Funu biliyordum.\u201D"
     ipucu: Dinle
     kosul: '!anilar'
     ton: {r: 1, g: 0.97, b: 0.9, a: 1}
-  - gorsel: {fileID: 21300000, guid: 423f522b43294f0439bf724eb2fcb82f, type: 3}
+  - gorsel: {fileID: 21300000, guid: ab5932a30f1f70c44b6796a254b666d5, type: 3}
     odak: {x: 0.74, y: 0.34}
     altyazi: "Kasetin sonunda Usta'n\u0131n sesi: \u201CSeni o gece eve yollad\u0131m, buran\u0131n bitti\u011Fini g\xF6rme diye.\nD\xF6nd\xFC\u011F\xFCn\xFC g\xF6r\xFCnce anlad\u0131m: bu pasaj sende ya\u015Fayacak.\u201D"
     ipucu: Dinle
     kosul: anilar
     ton: {r: 1, g: 0.97, b: 0.9, a: 1}
-  - gorsel: {fileID: 21300000, guid: a9dd10647f55e6e4cb41bbbd0dbbf31c, type: 3}
+  - gorsel: {fileID: 21300000, guid: 500e70f470f957b4b9d10226a285efdb, type: 3}
     odak: {x: 0.74, y: 0.34}
     altyazi: "Tezg\xE2h yine benim. Kepengi a\xE7ma vakti."
     ipucu: "Kepengi a\xE7"

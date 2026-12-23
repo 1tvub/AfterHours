@@ -56,17 +56,21 @@ public static partial class AfterHoursHikaye
             (calar, "Bu kez yayın hiç başlamıyor. Kaset boş.\nSelim kapıdan içeri girmedi; öyleyse kaseti kim değiştirdi?", "Geri sar", "", Ilik));
         Kaydet();
 
+        // Kurtulan 2026: pencerede yıkım şeridi yok, pasajın ışıkları yanıyor
+        Sprite tezgah2 = AfterHoursKonusma.SpriteAyarla("Assets/Art/Intro/INTRO_01_Tezgah_Kurtuldu.png", 2048);
+        Sprite kaset2 = AfterHoursKonusma.SpriteAyarla("Assets/Art/Intro/INTRO_02_Kaset_Kurtuldu.png", 2048);
+        Sprite calar2 = AfterHoursKonusma.SpriteAyarla("Assets/Art/Intro/INTRO_03_Kasetcalar_Kurtuldu.png", 2048);
         Kopyala(Epilog);
         Sinematik(Bul(), "00_MainMenu", "AFTER HOURS", "Müzik susmadı. Pasaj da.", false, false, true,
-            (calar, "2026. Kaset sonuna kadar çalıyor. O gece yayını bütün şehir duydu;\nsabah mühür memurları geldiğinde kapıda dört yüz kişi vardı.", "Dinle", "", Sicak),
+            (calar2, "2026. Kaset sonuna kadar çalıyor. O gece yayını bütün şehir duydu;\nsabah mühür memurları geldiğinde kapıda dört yüz kişi vardı.", "Dinle", "", Sicak),
             (dukkan, "Tahliye durduruldu. Kapıda artık yıkım ilanı yok:\n“Işık Pasajı Ses Arşivi. Her gün 10.00 - 22.00.”", "İçeri gir", "", Sicak),
-            (kaset, "Kurye borcunu saklamayı bıraktı, pasaj ona sahip çıktı.\nMüzik dükkânını bugün o açıyor.", "Dinle", "", Sicak),
-            (kaset, "Selim müteahhidin işini o gece bıraktı. “Gece Treni” bu akşam yine sahnede.\nAfişin altında Usta'nın el yazısı: “Haklıydın.”", "Dinle", "selim", Sicak),
-            (kaset, "Selim'i o geceden sonra gören olmadı.\nUsta'nın çekmecesinde sahibine hiç ulaşmamış bir demo kaseti duruyor.", "Dinle", "!selim", Ilik),
-            (tezgah, "Duvarda, 1999 fotoğrafının yanında yeni bir çerçeve: 13 Aralık 2004.\nKalabalığın ortasında ben de varım.", "Yaklaş", "", Sicak),
-            (kaset, "Kasetin sonunda Usta'nın sesi:\n“Müzik susmadı, değil mi? Senin orada olduğunu biliyordum.”", "Dinle", "!anilar", Sicak),
-            (kaset, "Kasetin sonunda Usta'nın sesi: “Seni o gece eve yolladım, buranın bittiğini görme diye.\nDöndüğünü görünce anladım: bu pasaj sende yaşayacak.”", "Dinle", "anilar", Sicak),
-            (tezgah, "Tezgâh yine benim. Kepengi açma vakti.", "Kepengi aç", "", Sicak));
+            (kaset2, "Kurye borcunu saklamayı bıraktı, pasaj ona sahip çıktı.\nMüzik dükkânını bugün o açıyor.", "Dinle", "", Sicak),
+            (kaset2, "Selim müteahhidin işini o gece bıraktı. “Gece Treni” bu akşam yine sahnede.\nAfişin altında Usta'nın el yazısı: “Haklıydın.”", "Dinle", "selim", Sicak),
+            (kaset2, "Selim'i o geceden sonra gören olmadı.\nUsta'nın çekmecesinde sahibine hiç ulaşmamış bir demo kaseti duruyor.", "Dinle", "!selim", Ilik),
+            (tezgah2, "Duvarda, 1999 fotoğrafının yanında yeni bir çerçeve: 13 Aralık 2004.\nKalabalığın ortasında ben de varım.", "Yaklaş", "", Sicak),
+            (kaset2, "Kasetin sonunda Usta'nın sesi:\n“Müzik susmadı, değil mi? Senin orada olduğunu biliyordum.”", "Dinle", "!anilar", Sicak),
+            (kaset2, "Kasetin sonunda Usta'nın sesi: “Seni o gece eve yolladım, buranın bittiğini görme diye.\nDöndüğünü görünce anladım: bu pasaj sende yaşayacak.”", "Dinle", "anilar", Sicak),
+            (tezgah2, "Tezgâh yine benim. Kepengi açma vakti.", "Kepengi aç", "", Sicak));
         Kaydet();
 
         SahneEkle(Ara1, Baslangic);
@@ -208,7 +212,7 @@ public static partial class AfterHoursHikaye
         demo.name = "Selim_Demo";
         demo.SetActive(true);
         demo.transform.SetParent(null);
-        demo.transform.position = new Vector3(8.9f, 1.04f, 3.75f);
+        demo.transform.position = new Vector3(8.0f, 1.04f, 3.75f);
         AfterHoursEsya.Kaset(demo, "GECE TRENİ\n1994");
         Ayarla(demo.GetComponent<CarryableObject>(), "esyaAdi", "SelimDemo");
         Ayarla(demo.GetComponent<Inspectable>(), "etiket", "“Gece Treni”, 1994 demosu. Kapağında: Selim A.");
@@ -254,7 +258,7 @@ public static partial class AfterHoursHikaye
         AniKur(k, "imza", new Vector3(7.7f, 0.5f, -6.95f), Bicim.Kagit, "", "İmza föyü: “Pasajımıza dokunma”", "",
             "“Pasajımıza dokunma.” Yalnızca on bir imza var.",
             "DJ yayında şehri buraya çağıracaktı. Bu yüzden müziği susturmak istediler.");
-        AniKur(k, "nobet", new Vector3(-7.1f, 1.0f, 3.85f), Bicim.Kagit, "", "13 Aralık nöbet kâğıdı", "",
+        AniKur(k, "nobet", new Vector3(-6.75f, 1.0f, 3.75f), Bicim.Kagit, "", "13 Aralık nöbet kâğıdı", "",
             "“13 Aralık nöbeti: Usta, DJ, Kurye.” Benim adımın üstü çizilmiş.",
             "Yanında Usta'nın yazısı: “Çırak eve gitsin. Buranın bittiğini görmesin.”",
             "O gece burada değildim, çünkü beni korumak istemişti.");
