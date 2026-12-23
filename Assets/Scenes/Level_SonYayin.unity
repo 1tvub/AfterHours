@@ -3082,6 +3082,61 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 180500692}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &181783238
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 181783239}
+  - component: {fileID: 181783240}
+  m_Layer: 0
+  m_Name: Rehber
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &181783239
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 181783238}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955116158}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &181783240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 181783238}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f6385df2e7f73f4bbdafb108f7054aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Rehber
+  baslikFont: {fileID: 11400000, guid: 949a7f3e436b189408f381f842b1af3c, type: 2}
+  metinFont: {fileID: 11400000, guid: 949a7f3e436b189408f381f842b1af3c, type: 2}
+  afis: {fileID: 1810314680}
+  teslimatSlotu: {fileID: 1069756995}
+  acilisSatirlari:
+  - "\u2026Buras\u0131 pasaj. Y\u0131k\u0131lmam\u0131\u015F. I\u015F\u0131klar yan\u0131yor."
+  - "Kaset\u2026 beni ger\xE7ekten 2004'e getirdi. Pasaj\u0131n son gecesine."
 --- !u!1 &182204149
 GameObject:
   m_ObjectHideFlags: 0
@@ -16373,15 +16428,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPCDialogue
   satirlar:
-  - "Teslimat noktas\u0131nda ne varsa onu sahneye g\xF6t\xFCr\xFCyorum. Acelem var!"
+  - "Sen kimsin? Ha, Usta'n\u0131n \xE7\u0131ra\u011F\u0131."
+  - "Tezg\xE2hta ne varsa onu sahneye g\xF6t\xFCr\xFCr\xFCm. Bana kar\u0131\u015Fma, yeter."
   gorevBaslatir: 0
-  gorevSirasindaSatir: "Teslimat noktas\u0131nda ne varsa onu g\xF6t\xFCr\xFCyorum."
-  gorevSirasindaSatirlar: []
+  gorevSirasindaSatir: "Tezg\xE2hta ne varsa onu g\xF6t\xFCr\xFCr\xFCm."
+  gorevSirasindaSatirlar:
+  - "Tezg\xE2hta ne varsa onu g\xF6t\xFCr\xFCr\xFCm."
   sinematikGorsel: {fileID: 0}
   verilenIpucu: 
   gorevdeGidilecekYer: {fileID: 0}
   gidinceRutiniBirak: 0
   gorevdeVerilenIpucu: 
+  kosulluKonusmalar: []
 --- !u!1 &962969189
 GameObject:
   m_ObjectHideFlags: 0
@@ -24542,16 +24600,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPCDialogue
   satirlar:
-  - "\xC7\u0131rak, sen misin? Ses sistemi kablosuz kald\u0131."
-  - "Kablo benim tezg\xE2hta. Bana getirirsen sahneye takar\u0131m."
+  - "Evlat? Seni yar\u0131n sabaha kadar g\xF6rmeyecektim\u2026"
+  - "G\xF6zlerin bir tuhaf. Neyse. Kablo tezg\xE2hta, bana getirir misin?"
   gorevBaslatir: 0
-  gorevSirasindaSatir: "Kablo tezg\xE2hta, evlat. Getir de takal\u0131m."
-  gorevSirasindaSatirlar: []
+  gorevSirasindaSatir: "Kabloyu getirdin mi? Elin bo\u015Fsa tezg\xE2ha bak."
+  gorevSirasindaSatirlar:
+  - "Kabloyu getirdin mi? Elin bo\u015Fsa tezg\xE2ha bak."
   sinematikGorsel: {fileID: 0}
   verilenIpucu: 
   gorevdeGidilecekYer: {fileID: 0}
   gidinceRutiniBirak: 0
   gorevdeVerilenIpucu: 
+  kosulluKonusmalar: []
 --- !u!1 &1413821614
 GameObject:
   m_ObjectHideFlags: 0
@@ -24987,6 +25047,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1425396626}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1429154537
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1429154538}
+  - component: {fileID: 1429154539}
+  m_Layer: 0
+  m_Name: TusPaneli
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1429154538
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429154537}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955116158}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1429154539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1429154537}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e361025261e9de46a8e7ed95b0a6004, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TusPaneli
+  font: {fileID: 11400000, guid: 949a7f3e436b189408f381f842b1af3c, type: 2}
+  kapakSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  tusBoyu: 52
 --- !u!1 &1433704064
 GameObject:
   m_ObjectHideFlags: 0
@@ -26483,7 +26594,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1507081804
 RectTransform:
   m_ObjectHideFlags: 0
@@ -27235,6 +27346,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1545758885}
+  - component: {fileID: 1545758886}
   m_Layer: 0
   m_Name: CameraRig
   m_TagString: Untagged
@@ -27258,6 +27370,25 @@ Transform:
   - {fileID: 330585546}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 30, y: 45, z: 0}
+--- !u!114 &1545758886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1545758884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4190b0c828d2b634aa12e12b7053dc39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KameraYonetmeni
+  oyuncu: {fileID: 0}
+  yakinBoyut: 4.4
+  acilisBeklemesi: 2.5
+  takipYumusakligi: 4
+  zoomYumusakligi: 2.2
+  sinirX: {x: -7.5, y: 8.5}
+  sinirZ: {x: -4.5, y: 5.5}
 --- !u!1 &1551485125
 GameObject:
   m_ObjectHideFlags: 0
@@ -29400,12 +29531,12 @@ MonoBehaviour:
   sonucEkrani: {fileID: 1595855006}
   donguBaslikText: {fileID: 2094608135}
   sureCubugu: {fileID: 1241679887}
-  gorevBasligi: "Son yay\u0131n\u0131 zaman\u0131nda ba\u015Flat"
+  gorevBasligi: "Son yay\u0131n\u0131 haz\u0131rla"
   hedef1Yazi: "Afi\u015Fteki kay\u0131t DJ'e ula\u015Fs\u0131n"
   hedef2Yazi: "Usta kablosunu als\u0131n"
   ipucu1: "Afi\u015Fteki tarihe bak. Kurye, tezg\xE2htaki teslimat noktas\u0131nda ne varsa onu g\xF6t\xFCr\xFCr."
-  ipucu2: "Kablo, ustan\u0131n tezg\xE2h\u0131nda. Usta sahne ile d\xFCkk\xE2n\u0131 aras\u0131nda gidip geliyor; kabloyu ona sen g\xF6t\xFCr."
-  kazanmaMesaji: "Son yay\u0131n ba\u015Flad\u0131. Pasajda do\u011Fru kay\u0131t \xE7al\u0131yor.\nAma sahnenin arkas\u0131nda, \u015Fapkal\u0131 bir adam saatine bak\u0131yordu..."
+  ipucu2: "Kablo, Usta'n\u0131n tezg\xE2h\u0131nda. Kabloyu Usta'ya sen g\xF6t\xFCr."
+  kazanmaMesaji: "Son yay\u0131n ba\u015Flad\u0131. Pasajda do\u011Fru kay\u0131t \xE7al\u0131yor.\nAma sahnenin arkas\u0131nda, \u015Fapkal\u0131 bir adam saatine bak\u0131yordu\u2026"
   sesDJdenOnceHazirOlmali: 0
   djRutin: {fileID: 0}
   sahneNoktasi: {fileID: 0}
@@ -29413,6 +29544,11 @@ MonoBehaviour:
   yayinSaatindeKontrol: 0
   hedef3Yazi: 
   ipucuSesi: {fileID: 0}
+  bolumEtiketi: "BA\u015ELANGI\xC7"
+  kasetSlotu: {fileID: 0}
+  hedef3Olay: 
+  kasetYokMesaji: "Saat 00:00. DJ sahnede ama elinde kaset yok.\nYay\u0131n hi\xE7 ba\u015Flamad\u0131."
+  hedef3EksikMesaji: 
 --- !u!4 &1723763776
 Transform:
   m_ObjectHideFlags: 0
@@ -31994,18 +32130,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPCDialogue
   satirlar:
-  - "Geldin mi? \u0130yi. Bu gece pasaj\u0131n son gecesi, yar\u0131n kepenkler iniyor."
-  - "Gece yar\u0131s\u0131 \"Gece Yar\u0131s\u0131 Seti\"ni radyodan canl\u0131 verece\u011Fiz. Son yay\u0131n."
-  - "Kurye kayd\u0131 d\xFCkk\xE2ndan al\u0131p sahneye getirecek. Hangi kay\u0131t oldu\u011Fu afi\u015Fte yaz\u0131yor."
-  - "Ustan da ses sistemi i\xE7in kablosunu bekliyor. Doksan saniye sonra yay\u0131nday\u0131z."
+  - "\xC7\u0131rak? Sen\u2026 nereden \xE7\u0131kt\u0131n bu saatte? Usta seni eve yollamam\u0131\u015F m\u0131yd\u0131?"
+  - "Y\xFCz\xFCn bembeyaz olmu\u015F. Hayalet g\xF6rm\xFC\u015F gibisin."
+  - "Neyse, gelmi\u015Fken i\u015Fe yara. Bu gece pasaj\u0131n son gecesi; gece yar\u0131s\u0131 son yay\u0131n\u0131 yapaca\u011F\u0131z."
+  - "Kurye, d\xFCkk\xE2n\u0131n tezg\xE2h\u0131ndaki kayd\u0131 sahneye getirecek. Hangisi oldu\u011Fu afi\u015Fte yaz\u0131yor."
+  - "Usta'n\u0131n da ses sistemi i\xE7in kablosu laz\u0131m. Hadi, saat i\u015Fliyor."
   gorevBaslatir: 1
-  gorevSirasindaSatir: "Afi\u015Fteki tarihe bak. Bu gece yanl\u0131\u015F kay\u0131t \xE7almamal\u0131."
-  gorevSirasindaSatirlar: []
+  gorevSirasindaSatir: "Afi\u015Fe bakt\u0131n m\u0131? Kurye tezg\xE2hta ne bulursa onu getirir."
+  gorevSirasindaSatirlar:
+  - "Afi\u015Fe bakt\u0131n m\u0131? Kurye tezg\xE2hta ne bulursa onu getirir."
   sinematikGorsel: {fileID: 21300000, guid: 04b7a4c2c0826e8409a47fd51f3471e9, type: 3}
   verilenIpucu: 
   gorevdeGidilecekYer: {fileID: 0}
   gidinceRutiniBirak: 0
   gorevdeVerilenIpucu: 
+  kosulluKonusmalar: []
 --- !u!1 &1846808335
 GameObject:
   m_ObjectHideFlags: 0
@@ -34068,6 +34207,8 @@ RectTransform:
   - {fileID: 1025956627}
   - {fileID: 1326438421}
   - {fileID: 1595855005}
+  - {fileID: 1429154538}
+  - {fileID: 181783239}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

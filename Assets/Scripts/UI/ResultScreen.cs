@@ -66,7 +66,7 @@ public class ResultScreen : MonoBehaviour
             }
         }
 
-        donguText.text = "DÖNGÜ " + TimeLoopManager.DonguSayisi.ToString("00") + " / SON KAYIT";
+        donguText.text = (string.IsNullOrEmpty(dongu.BolumEtiketi) ? "" : dongu.BolumEtiketi + " · ") + "DÖNGÜ " + TimeLoopManager.DonguSayisi.ToString("00") + " / SON KAYIT";
         baslikText.text = kazandi ? "YAYIN BAŞLADI" : "YAYIN KESİLDİ";
         sebepText.text = sebep;
         sebepText.color = kazandi ? basariRengi : hataRengi;

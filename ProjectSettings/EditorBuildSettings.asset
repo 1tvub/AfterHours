@@ -17,5 +17,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level_Sabotaj.unity
     guid: 6193536b0fec92045a77f1aac6bf16b5
+  - enabled: 1
+    path: Assets/Scenes/Level_Kostebek.unity
+    guid: 889f301811273dc42bc27ee7b96e3ae3
+  - enabled: 1
+    path: Assets/Scenes/02_Epilog_2026.unity
+    guid: ef9e2708e91efbf4ba2012df7ef80194
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -99,6 +99,7 @@ public static class ClaudeKopru
             case "cam":
             {
                 // Oyun kamerasını yakınlaştır: "cam <ortoBoyut> [x z]" (sadece test görüntüsü için)
+                KameraYonetmeni.Kapali = true;
                 string[] pa = arg.Split(' ');
                 Camera c = Camera.main;
                 c.orthographicSize = float.Parse(pa[0], System.Globalization.CultureInfo.InvariantCulture);
@@ -160,6 +161,9 @@ public static class ClaudeKopru
                 Yaz("konus " + arg);
                 break;
             }
+            case "durum":
+                Yaz("durum playing=" + EditorApplication.isPlaying + " paused=" + EditorApplication.isPaused + " frame=" + Time.frameCount + " t=" + Time.time.ToString("0.0") + " ts=" + Time.timeScale + " focus=" + UnityEditorInternal.InternalEditorUtility.isApplicationActive);
+                break;
             case "ipucu":
                 TimeLoopManager.Instance.IpucuAcKapa();
                 Yaz("ipucu");
@@ -167,6 +171,7 @@ public static class ClaudeKopru
             case "takip":
             {
                 string[] pa = arg.Split(' ');
+                KameraYonetmeni.Kapali = true;
                 KameraTakip.Baslat(pa[0], float.Parse(pa[1], System.Globalization.CultureInfo.InvariantCulture));
                 Yaz("takip " + arg);
                 break;

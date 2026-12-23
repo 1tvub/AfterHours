@@ -12,7 +12,7 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent))]
 public class SabotajciAI : MonoBehaviour
 {
-    public enum PlanTuru { Pano, Kablo, Kaset }
+    public enum PlanTuru { Pano, Kablo, Kaset, Bulusma, Degistir }
 
     [Serializable]
     public class Plan
@@ -26,6 +26,8 @@ public class SabotajciAI : MonoBehaviour
         public PlacementSlot slot;              // Pano: kilit yuvası / Kaset: kasetin durduğu yuva
         public string gerekenEsya = "Kilit";    // Pano: bu eşya yuvadaysa kilitli
         public string kasetEsyasi = "DogruCD";  // Kaset: çalınacak eşya
+        public bool oyuncuTanik = false;        // Oyuncu yakındaysa da vazgeçsin mi
+        public CarryableObject sahteEsya;       // Degistir: yerine konacak sahte kaset
 
         [TextArea] public string basariMesaji;     // Sonuç ekranı
         public string basariKaydiGoruldu;          // Döngü Kaydı (oyuncu gördüyse)
@@ -48,6 +50,35 @@ public class SabotajciAI : MonoBehaviour
     public int EngellenenSayisi { get; private set; }
     public int PlanSayisi => planlar != null ? planlar.Length : 0;
     public bool HepsiEngellendi => EngellenenSayisi >= PlanSayisi;
+    public bool Basarili { get; private set; }
+    public bool Tamamlandi => (planlar == null || sira >= planlar.Length || vazgecti) && !Basarili;
+    public bool KasetDegisti { get; private set; }
+    private bool vazgecti = false;
+    private CarryableObject degisenGercek, degisenSahte;
+    private PlacementSlot degisenSlot;
+
+    // İtiraftan sonra: değiştirilen kaseti yerine koy
+    public void GeriVer()
+    {
+        if (!KasetDegisti || degisenGercek == null || degisenSlot == null) return;
+        if (degisenSahte != null) degisenSahte.gameObject.SetActive(false);
+        degisenGercek.gameObject.SetActive(true);
+        degisenSlot.Yerlestir(degisenGercek);
+        KasetDegisti = false;
+        if (LoopLog.Instance != null) LoopLog.Instance.Ekle(ad + " gerçek kaseti masaya geri koydu.");
+        if (TimeLoopManager.Instance != null) TimeLoopManager.Instance.HedefleriYenile();
+    }
+
+    // Oyuncu ikna edince / itiraf edince: bütün planlarından vazgeçer
+    public void Vazgec()
+    {
+        if (bitti) return;
+        vazgecti = true;
+        bitti = true;
+        yolda = false;
+        if (agent != null && agent.isOnNavMesh) agent.ResetPath();
+        if (TimeLoopManager.Instance != null) TimeLoopManager.Instance.HedefleriYenile();
+    }
 
     private NavMeshAgent agent;
     private Transform oyuncu;
@@ -149,8 +180,17 @@ public class SabotajciAI : MonoBehaviour
         Vector3 merkez = p.korunanNesne != null ? p.korunanNesne.position : p.hedef.position;
         bool goruldu = OyuncuGoruyor(merkez, gorusMesafesi);
 
+        // Buluşma: zararsız görünür ama görülürse ipucu bırakır
+        if (p.tur == PlanTuru.Bulusma)
+        {
+            Kaydet(goruldu, p.basariKaydiGoruldu, null, null);
+            if (goruldu) IpucuDefteri.Ekle(p.ipucuGoruldu);
+            SiradakiPlan();
+            return;
+        }
+
         // 1) Tanık var mı?
-        string tanik = TanikBul(merkez);
+        string tanik = TanikBul(merkez, p.oyuncuTanik);
         if (tanik != null)
         {
             Kaydet(goruldu, ad + " " + p.ad.ToLower() + " için geldi ama " + tanik + " oradaydı; geri çekildi.", null);
@@ -170,6 +210,29 @@ public class SabotajciAI : MonoBehaviour
                 }
                 break;
 
+            case PlanTuru.Degistir:
+                if (p.slot == null || p.slot.Icerik == null || p.slot.Icerik.EsyaAdi != p.kasetEsyasi)
+                {
+                    Kaydet(goruldu, p.engelKaydi, null);
+                    Engellendi(p, goruldu ? p.engelIpucu : null);
+                    return;
+                }
+                {
+                    CarryableObject gercek = p.slot.Icerik;
+                    degisenGercek = gercek; degisenSahte = p.sahteEsya; degisenSlot = p.slot;
+                    gercek.gameObject.SetActive(false);
+                    if (p.sahteEsya != null)
+                    {
+                        p.sahteEsya.gameObject.SetActive(true);
+                        p.slot.Yerlestir(p.sahteEsya);
+                    }
+                    KasetDegisti = true;
+                    Kaydet(goruldu, p.basariKaydiGoruldu, null, p.basariKaydiGorulmedi);
+                    IpucuDefteri.Ekle(goruldu ? p.ipucuGoruldu : p.ipucuGorulmedi);
+                    SiradakiPlan();
+                }
+                return;
+
             case PlanTuru.Kaset:
                 if (p.slot == null || p.slot.Icerik == null || p.slot.Icerik.EsyaAdi != p.kasetEsyasi)
                 {
@@ -181,6 +244,7 @@ public class SabotajciAI : MonoBehaviour
         }
 
         // 3) Sabotaj başarılı
+        Basarili = true;
         Kaydet(goruldu, p.basariKaydiGoruldu, null, p.basariKaydiGorulmedi);
         IpucuDefteri.Ekle(goruldu ? p.ipucuGoruldu : p.ipucuGorulmedi);
         if (p.tur == PlanTuru.Kaset && p.slot != null && p.slot.Icerik != null)
@@ -188,8 +252,9 @@ public class SabotajciAI : MonoBehaviour
         StartCoroutine(SabotajSonu(p, goruldu));
     }
 
-    private string TanikBul(Vector3 merkez)
+    private string TanikBul(Vector3 merkez, bool oyuncuDahil = false)
     {
+        if (oyuncuDahil && OyuncuGoruyor(merkez, tanikMesafesi)) return "sen";
         // Oyuncu tanık sayılmaz: Selim pasajın esnafından çekinir, yabancı bir gençten değil.
         foreach (NPCRoutine npc in FindObjectsByType<NPCRoutine>(FindObjectsSortMode.None))
         {
@@ -220,15 +285,20 @@ public class SabotajciAI : MonoBehaviour
 
     private void Engellendi(Plan p, string ipucu)
     {
-        yolda = false;
         EngellenenSayisi++;
         IpucuDefteri.Ekle(ipucu);
-        if (TimeLoopManager.Instance != null) TimeLoopManager.Instance.HedefleriYenile();
+        SiradakiPlan();
+    }
+
+    private void SiradakiPlan()
+    {
+        yolda = false;
         sira++;
+        if (TimeLoopManager.Instance != null) TimeLoopManager.Instance.HedefleriYenile();
         if (sira >= planlar.Length)
         {
             bitti = true;
-            if (LoopLog.Instance != null) LoopLog.Instance.Ekle(ad + " eli boş pasajdan çıkıyor.");
+            if (LoopLog.Instance != null && !KasetDegisti) LoopLog.Instance.Ekle(ad + " eli boş kaldı.");
             if (cikis != null) { agent.isStopped = false; agent.SetDestination(cikis.position); }
         }
     }
@@ -236,7 +306,8 @@ public class SabotajciAI : MonoBehaviour
     private void Kaydet(bool goruldu, string metin, string ipucu, string gizli = "Pasajın bir köşesinde bir şeyler oldu.")
     {
         if (string.IsNullOrEmpty(metin) || LoopLog.Instance == null) return;
-        LoopLog.Instance.Ekle(goruldu ? metin : gizli);
+        string yaz = goruldu ? metin : gizli;
+        if (!string.IsNullOrEmpty(yaz)) LoopLog.Instance.Ekle(yaz);
         if (!string.IsNullOrEmpty(ipucu)) IpucuDefteri.Ekle(ipucu);
     }
 }

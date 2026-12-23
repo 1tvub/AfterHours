@@ -478,7 +478,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -693,7 +693,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4286550687
   m_fontColor: {r: 0.62352943, g: 0.57254905, b: 0.49803922, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -706,7 +706,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -916,7 +916,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1141,7 +1141,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1333,7 +1333,7 @@ MonoBehaviour:
   adimlar:
   - gorsel: {fileID: 21300000, guid: a9dd10647f55e6e4cb41bbbd0dbbf31c, type: 3}
     odak: {x: 0.505, y: 0.22}
-    altyazi: "2026. Pasaj yar\u0131n y\u0131k\u0131l\u0131yor.\nUstam\u0131n tezg\xE2h\u0131 yirmi iki y\u0131ld\u0131r ayn\u0131 yerde bekliyor."
+    altyazi: "2026. Pasaj yar\u0131n y\u0131k\u0131l\u0131yor.\nUsta'n\u0131n tezg\xE2h\u0131 yirmi iki y\u0131ld\u0131r ayn\u0131 yerde bekliyor."
     ipucu: Kaseti al
   - gorsel: {fileID: 21300000, guid: 423f522b43294f0439bf724eb2fcb82f, type: 3}
     odak: {x: 0.51, y: 0.43}
@@ -1363,6 +1363,9 @@ MonoBehaviour:
   cizirti: {fileID: 8300000, guid: 6c636c53f58961444831275a37c85ac2, type: 3}
   statik: {fileID: 8300000, guid: 0a6e01cfca5d6374ab8f91e988318c87, type: 3}
   sonrakiSahne: Level_SonYayin
+  tarihYazisi: "13 ARALIK 2004 \xB7 23:41"
+  tarihAltYazisi: "Pasaj\u0131n son gecesi."
+  bozulmaVar: 1
 --- !u!114 &2036236699
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1405,7 +1408,7 @@ Canvas:
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
   m_UseReflectionProbes: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -1498,7 +1501,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2

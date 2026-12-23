@@ -101,7 +101,7 @@ public static class AfterHoursIntro
         SerializedProperty ad = so.FindProperty("adimlar");
         ad.arraySize = 3;
         Adim(ad.GetArrayElementAtIndex(0), s1, new Vector2(0.505f, 0.22f),
-             "2026. Pasaj yarın yıkılıyor.\nUstamın tezgâhı yirmi iki yıldır aynı yerde bekliyor.", "Kaseti al");
+             "2026. Pasaj yarın yıkılıyor.\nUsta'nın tezgâhı yirmi iki yıldır aynı yerde bekliyor.", "Kaseti al");
         Adim(ad.GetArrayElementAtIndex(1), s2, new Vector2(0.51f, 0.43f),
              "13.12.2004 — Son Yayın.\nPasajın son gecesi. O gece müzik kesilmişti.", "Oynatıcıya tak");
         Adim(ad.GetArrayElementAtIndex(2), s3, new Vector2(0.74f, 0.34f),

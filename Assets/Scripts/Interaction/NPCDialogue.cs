@@ -26,6 +26,24 @@ public class NPCDialogue : MonoBehaviour
     [SerializeField] private string gorevdeVerilenIpucu;          // Görev sırasında konuşunca ayrıca yazılacak bilgi
     private bool gonderildi = false;
 
+    // Oyuncunun defterinde belli bilgiler varsa açılan konuşmalar (sırayla ilk uyan seçilir)
+    [System.Serializable]
+    public class KosulluKonusma
+    {
+        public string not;                       // Sadece bizim için
+        public string[] gerekenIpuclari;         // Hepsi defterde olmalı
+        [TextArea(2, 4)] public string[] satirlar;
+        public string verilenIpucu;
+        public string olay;                      // TimeLoopManager.OlayOldu (ör. "itiraf")
+        public bool rutiniBirak;                 // Eski programını unutsun (ör. DJ masadan ayrılmasın)
+        public Transform gidilecekYer;
+        public bool sabotajdanVazgec;            // Üzerindeki SabotajciAI bütün planlarından vazgeçer
+        public bool birKezlik = true;
+    }
+
+    [SerializeField] private KosulluKonusma[] kosulluKonusmalar;
+    private readonly System.Collections.Generic.HashSet<int> kullanilan = new System.Collections.Generic.HashSet<int>();
+
     private NPCRoutine rutin;
 
     private void Awake()
@@ -36,6 +54,24 @@ public class NPCDialogue : MonoBehaviour
     public void Konus()
     {
         bool gorevSuruyor = GameClock.Instance != null && GameClock.Instance.Calisiyor;
+
+        if (kosulluKonusmalar != null)
+        {
+            for (int i = 0; i < kosulluKonusmalar.Length; i++)
+            {
+                KosulluKonusma k = kosulluKonusmalar[i];
+                if (k.birKezlik && kullanilan.Contains(i)) continue;
+                bool uygun = true;
+                if (k.gerekenIpuclari != null)
+                    foreach (string ip in k.gerekenIpuclari)
+                        if (!string.IsNullOrEmpty(ip) && !IpucuDefteri.Var(ip)) { uygun = false; break; }
+                if (!uygun) continue;
+
+                int no = i;
+                DialogueUI.Instance.Baslat(rutin.NpcAdi, k.satirlar, () => KosulluBitti(no));
+                return;
+            }
+        }
 
         if (gorevSuruyor && gorevSirasindaSatirlar != null && gorevSirasindaSatirlar.Length > 0)
         {
@@ -52,6 +88,23 @@ public class NPCDialogue : MonoBehaviour
         }
 
         DialogueUI.Instance.Baslat(rutin.NpcAdi, satirlar, KonusmaBitti, sinematikGorsel);
+    }
+
+    private void KosulluBitti(int no)
+    {
+        KosulluKonusma k = kosulluKonusmalar[no];
+        kullanilan.Add(no);
+        if (!string.IsNullOrEmpty(k.verilenIpucu)) IpucuDefteri.Ekle(k.verilenIpucu);
+        if (k.rutiniBirak) rutin.RutiniDurdur();
+        if (k.gidilecekYer != null) rutin.HedefeGit(k.gidilecekYer);
+        if (k.sabotajdanVazgec)
+        {
+            SabotajciAI ai = GetComponent<SabotajciAI>();
+            if (ai != null) { ai.Vazgec(); ai.GeriVer(); }
+        }
+        if (!string.IsNullOrEmpty(k.olay) && TimeLoopManager.Instance != null) TimeLoopManager.Instance.OlayOldu(k.olay);
+        if (GameClock.Instance != null && !GameClock.Instance.Calisiyor && gorevBaslatir)
+            GameClock.Instance.Baslat();
     }
 
     private void GorevdeKonusmaBitti()

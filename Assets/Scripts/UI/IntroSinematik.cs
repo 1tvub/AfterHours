@@ -34,6 +34,9 @@ public class IntroSinematik : MonoBehaviour
     [SerializeField] private AudioClip tik, cizirti, statik;
 
     [SerializeField] private string sonrakiSahne = "Level_SonYayin";
+    [SerializeField] private string tarihYazisi = "13 ARALIK 2004 · 23:41";
+    [SerializeField] private string tarihAltYazisi = "Pasajın son gecesi.";
+    [SerializeField] private bool bozulmaVar = true;          // Epilogda kaset bozulmadan biter
 
     private bool gecildi;
 
@@ -85,6 +88,7 @@ public class IntroSinematik : MonoBehaviour
 
         // Play: makaralar döner, cızırtı yükselir, görüntü bozulur
         altyaziText.text = "";
+        if (!bozulmaVar) { yield return Karart(0f, 1f, 1.2f); yield return Bitir(true); yield break; }
         if (efekt != null && cizirti != null) efekt.PlayOneShot(cizirti, 0.9f);
         yield return Bekle(1.2f);
 
@@ -110,10 +114,10 @@ public class IntroSinematik : MonoBehaviour
         if (tarihGoster)
         {
             yield return Bekle(0.6f);
-            yield return Daktilo(tarihText, "13 ARALIK 2004 · 23:41", 14f);
+            yield return Daktilo(tarihText, tarihYazisi, 14f);
             yield return Bekle(0.4f);
-            yield return Daktilo(tarihAltText, "Pasajın son gecesi.", 26f);
-            yield return Bekle(1.8f);
+            yield return Daktilo(tarihAltText, tarihAltYazisi, 26f);
+            yield return Bekle(bozulmaVar ? 1.8f : 3.5f);
         }
 
         SceneManager.LoadScene(sonrakiSahne);

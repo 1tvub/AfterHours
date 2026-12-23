@@ -17,7 +17,7 @@ public static class AfterHoursIcerik
             "Geldin mi? İyi. Bu gece pasajın son gecesi, yarın kepenkler iniyor.",
             "Gece yarısı \"Gece Yarısı Seti\"ni radyodan canlı vereceğiz. Son yayın.",
             "Kurye kaydı dükkândan alıp sahneye getirecek. Hangi kayıt olduğu afişte yazıyor.",
-            "Ustan da ses sistemi için kablosunu bekliyor. Doksan saniye sonra yayındayız."
+            "Usta da ses sistemi için kablosunu bekliyor. Doksan saniye sonra yayındayız."
         }, "Afişteki tarihe bak. Bu gece yanlış kayıt çalmamalı.", null);
 
         // Usta (eski adıyla Teknisyen)
