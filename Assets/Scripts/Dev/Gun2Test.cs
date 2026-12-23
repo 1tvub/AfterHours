@@ -5,9 +5,12 @@ using UnityEngine;
 public class Gun2Test : MonoBehaviour
 {
     private bool fisiltiyiDinle;
+    public static float Bekle = 0.4f;
 
     public static void Kazan() => Baslat(true);
     public static void Bilmeden() => Baslat(false);
+    public static void KayitKazan() { Bekle = 2.6f; Baslat(true); }
+    public static void KayitBilmeden() { Bekle = 2.6f; Baslat(false); }
 
     static void Baslat(bool dinle)
     {
@@ -32,7 +35,7 @@ public class Gun2Test : MonoBehaviour
         {
             if (DialogueUI.Instance != null && DialogueUI.Instance.Acik)
             {
-                yield return new WaitForSeconds(0.4f);
+                yield return new WaitForSeconds(Bekle);
                 if (DialogueUI.Instance.Acik) { DialogueUI.Instance.Ilerle(); DialogueUI.Instance.Ilerle(); }
             }
             yield return null;
@@ -47,6 +50,8 @@ public class Gun2Test : MonoBehaviour
         Log("saat başladı");
         if (fisiltiyiDinle) Isinla(7.5f, -4.2f);
         while (GameClock.Instance.Zaman < 14f) yield return null;
+        if (fisiltiyiDinle) while (DialogueUI.Instance.Acik) yield return null;
+        yield return new WaitForSeconds(1f);
         Isinla(-4f, -7.6f);
         Log("banka gidildi");
         PlacementSlot bank = GameObject.Find("Slot_Bank").GetComponent<PlacementSlot>();
