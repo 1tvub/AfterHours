@@ -38,12 +38,30 @@ public class Rehber : MonoBehaviour
     private string sonMetin;
     private float gecis;
 
-    private void OnEnable() => GameEvents.OnItemDelivered += Teslim;
-    private void OnDisable() => GameEvents.OnItemDelivered -= Teslim;
+    private bool cdTamam;   // Doğru CD teslimat noktasına kondu / kurye aldı / DJ'e ulaştı
+
+    private void OnEnable()
+    {
+        GameEvents.OnItemDelivered += Teslim;
+        GameEvents.OnNPCPickedUp += Alindi;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.OnItemDelivered -= Teslim;
+        GameEvents.OnNPCPickedUp -= Alindi;
+    }
 
     private void Teslim(ItemReceiver alici, CarryableObject esya)
     {
-        if (esya != null && esya.EsyaAdi == "Ekipman") kabloTeslim = true;
+        if (esya == null) return;
+        if (esya.EsyaAdi == "Ekipman") kabloTeslim = true;
+        if (esya.EsyaAdi == "DogruCD") cdTamam = true;
+    }
+
+    private void Alindi(NPCRoutine npc, CarryableObject esya)
+    {
+        if (esya != null && esya.EsyaAdi == "DogruCD") cdTamam = true;
     }
 
     private void Start()
@@ -125,12 +143,19 @@ public class Rehber : MonoBehaviour
         string yazi; int no; Key[] tus;
         string slotEsya = teslimatSlotu != null && teslimatSlotu.Icerik != null ? teslimatSlotu.Icerik.EsyaAdi : "";
         string elde = etkilesim != null && etkilesim.TasinanEsya != null ? etkilesim.TasinanEsya.EsyaAdi : "";
+        if (slotEsya == "DogruCD") cdTamam = true;
         bool afisGoruldu = afis != null && Vector3.Distance(oyuncu.position, afis.position) < 3.2f;
 
         if (diyalog) { yazi = "Konuşmayı E ile ilerlet."; no = Mathf.Max(1, ogrenilen + 1); tus = new[] { Key.E }; }
         else if (ogrenilen == 0) { yazi = "WASD ile yürü. Pasajı tanı."; no = 1; tus = new[] { Key.W, Key.A, Key.S, Key.D }; }
         else if (ogrenilen == 1) { yazi = "Shift'e basılı tutarak koş."; no = 2; tus = new[] { Key.LeftShift }; }
         else if (ogrenilen == 2) { yazi = "DJ müzik dükkânında (başında <color=#D9A55F>!</color> var). Yanına git, E ile konuş."; no = 3; tus = new[] { Key.E }; }
+        else if (cdTamam && !kabloTeslim && elde != "Ekipman")
+        { yazi = "Doğru kayıt yolda. Şimdi Usta'nın kablosu: elektronik servisin tezgâhında, F ile al."; no = 7; tus = new[] { Key.F }; }
+        else if (cdTamam && !kabloTeslim)
+        { yazi = "Kabloyu Usta'ya götür, yanındayken E ile teslim et."; no = 7; tus = new[] { Key.E }; }
+        else if (cdTamam)
+        { yazi = "Hazırsın. Gerisini izle: <color=#D9A55F>Tab</color> basılıyken bütün pasajı görürsün. Bir şey ters giderse <color=#D9A55F>R</color> ile geri sar."; no = 8; tus = new[] { Key.Tab, Key.R }; }
         else if (slotEsya == "YanlisCD" && elde != "YanlisCD" && !afisGoruldu && elde != "DogruCD")
         { yazi = "Hangi kayıt çalınacak? Dükkânların arasındaki afişe yaklaş, tarihi oku."; no = 4; tus = new[] { Key.W, Key.A, Key.S, Key.D }; }
         else if (slotEsya == "YanlisCD" && elde == "")
