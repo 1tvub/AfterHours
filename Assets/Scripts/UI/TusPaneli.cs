@@ -64,7 +64,17 @@ public class TusPaneli : MonoBehaviour
         x = Grup("DEFTER", "H", Key.H, x, b, alt);
         if (FindAnyObjectByType<AkisPaneli>() != null) x = Grup("AKIŞ", "Q", Key.Q, x, b, alt);
         x = Grup("GERİ\nSAR", "R", Key.R, x, b, alt);
-        Grup("HARİTA", "Tab", Key.Tab, x, b * 1.4f, alt);
+        x = Grup("HARİTA", "Tab", Key.Tab, x, b * 1.4f, alt);
+
+        // Açık zeminde de okunsun: tuşların arkasında koyu şerit
+        GameObject z = new GameObject("Zemin", typeof(RectTransform), typeof(Image));
+        z.transform.SetParent(transform, false);
+        z.transform.SetAsFirstSibling();
+        RectTransform zr = (RectTransform)z.transform;
+        zr.anchorMin = zr.anchorMax = zr.pivot = Vector2.zero;
+        zr.anchoredPosition = new Vector2(-16f, -12f);
+        zr.sizeDelta = new Vector2(x + 18f, alt + b * 2f + a + 26f);
+        z.GetComponent<Image>().color = new Color(0.075f, 0.062f, 0.058f, 0.66f);
     }
 
     private const float EtiketAlani = 40f;
@@ -128,7 +138,7 @@ public class TusPaneli : MonoBehaviour
         rt.anchoredPosition = new Vector2(x - 8f, 0f);
         rt.sizeDelta = new Vector2(genislik + 16f, EtiketAlani);
         TextMeshProUGUI tm = t.AddComponent<TextMeshProUGUI>();
-        tm.text = yazi; tm.fontSize = 14f; tm.color = Soluk; tm.characterSpacing = 4f;
+        tm.text = yazi; tm.fontSize = 14f; tm.color = Color.Lerp(Soluk, Krem, 0.5f); tm.characterSpacing = 4f;
         tm.lineSpacing = -18f;
         tm.alignment = TextAlignmentOptions.Top;
         tm.textWrappingMode = TextWrappingModes.NoWrap;

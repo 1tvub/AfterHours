@@ -14,7 +14,7 @@ public static partial class AfterHoursHikaye
     const string IpSelimDert = "Selim'in derdi pasaj değil: Usta'nın ondan hiç özür dilememesi.";
     const string IpSelimSoz = "Selim, kuryeyi kendi eliyle geri çağırdı.";
 
-    static readonly Color Soguk = new Color(0.66f, 0.74f, 0.86f), Ilik = new Color(0.84f, 0.86f, 0.88f), Sicak = new Color(1f, 0.97f, 0.9f);
+    static readonly Color Soguk = new Color(0.78f, 0.82f, 0.88f), Ilik = new Color(0.9f, 0.91f, 0.92f), Sicak = Color.white;
 
     public static void HikayeV2Kur()
     {
@@ -334,7 +334,7 @@ public static partial class AfterHoursHikaye
         Light l = new GameObject("Isik").AddComponent<Light>();
         l.transform.SetParent(g.transform, false);
         l.transform.localPosition = isaretYeri + new Vector3(0f, 0f, -0.15f);
-        l.type = LightType.Point; l.range = 2.2f; l.intensity = 1.6f; l.color = new Color(1f, 0.72f, 0.36f);
+        l.type = LightType.Point; l.range = 2.2f; l.intensity = 0.7f; l.color = new Color(1f, 0.86f, 0.62f);
 
         SerializedObject so = new SerializedObject(g.AddComponent<Ani>());
         so.FindProperty("kimlik").stringValue = kimlik;

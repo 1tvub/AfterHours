@@ -86,7 +86,7 @@ public class AkisPaneli : MonoBehaviour
         acilma = Mathf.MoveTowards(acilma, acik ? 1f : 0f, Time.unscaledDeltaTime * 7f);
         float k = acilma * acilma * (3f - 2f * acilma);
         kutu.sizeDelta = new Vector2(Mathf.Lerp(270f, 600f, k), Mathf.Lerp(50f, 66f + 28f * satirlar.Length, k));
-        zemin.color = new Color(0.08f, 0.063f, 0.047f, Mathf.Lerp(0.35f, 0.82f, k));
+        zemin.color = new Color(0.08f, 0.063f, 0.047f, Mathf.Lerp(0.74f, 0.86f, k));
         cizgi.color = new Color(0.85f, 0.65f, 0.37f, Mathf.Lerp(0.5f, 1f, k));
         baslik.text = acik ? "GECE AKIŞI  <size=80%><color=#9A8C76>yayına kalan · [Q] kapat</color></size>"
                            : "<color=#9A8C76>[Q]</color> GECE AKIŞI";

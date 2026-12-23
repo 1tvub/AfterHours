@@ -25,7 +25,7 @@ public class Ani : MonoBehaviour
         float s = Mathf.Sin(Time.time * 2.4f);
         isaret.localPosition = isaretYeri + Vector3.up * s * 0.06f;
         isaret.Rotate(0f, 70f * Time.deltaTime, 0f, Space.World);
-        if (isik != null) isik.intensity = 1.6f + s * 0.6f;
+        if (isik != null) isik.intensity = 0.7f + s * 0.2f;
     }
 
     public void Incele()

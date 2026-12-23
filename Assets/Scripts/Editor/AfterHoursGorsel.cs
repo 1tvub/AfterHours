@@ -64,35 +64,71 @@ public static class AfterHoursGorsel
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
     }
 
-    // Soğuk gölge + sıcak ışık: gece pasajı hissi
+    // Doğal renkler: ışıklar beyaza yakın, sıcaklık yalnızca lambaların yakınında hafifçe hissedilir
     static void Renkler()
     {
         GameObject dl = AfterHoursIcerik.Bul("Directional Light");
         if (dl != null)
         {
             Light l = dl.GetComponent<Light>();
-            l.color = new Color32(255, 206, 160, 255);
-            l.intensity = 1.35f;
-            l.shadowStrength = 0.82f;
+            l.color = new Color32(255, 243, 228, 255);
+            l.intensity = 1.15f;
+            l.shadowStrength = 0.6f;
         }
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color32(150, 142, 142, 255);
-        RenderSettings.ambientEquatorColor = new Color32(122, 106, 98, 255);
-        RenderSettings.ambientGroundColor = new Color32(66, 52, 46, 255);
+        RenderSettings.ambientSkyColor = new Color32(150, 150, 156, 255);
+        RenderSettings.ambientEquatorColor = new Color32(124, 121, 122, 255);
+        RenderSettings.ambientGroundColor = new Color32(82, 77, 75, 255);
         RenderSettings.reflectionIntensity = 0.6f;
+        IsikAyari("Isik_Dolgu", new Color32(255, 240, 220, 255), 3f);
+        IsikAyari("Isik_Muzik", new Color32(255, 228, 192, 255), 2f);
+        IsikAyari("Isik_Tamirci", new Color32(255, 236, 210, 255), 2f);
+        IsikAyari("Isik_Sahne", new Color32(255, 226, 196, 255), 55f);
+        IsikAyari("NeonIsik", new Color32(255, 150, 120, 255), 1.2f);
 
         Volume v = Object.FindAnyObjectByType<Volume>();
         if (v == null || v.sharedProfile == null) return;
         VolumeProfile p = v.sharedProfile;
-        Bloom b = Al<Bloom>(p); b.intensity.Override(0.95f); b.threshold.Override(0.95f); b.scatter.Override(0.68f); b.tint.Override(new Color(1f, 0.86f, 0.7f));
-        Vignette vg = Al<Vignette>(p); vg.intensity.Override(0.34f); vg.smoothness.Override(0.5f);
-        ColorAdjustments ca = Al<ColorAdjustments>(p); ca.postExposure.Override(0.16f); ca.contrast.Override(10f); ca.saturation.Override(2f);
+        Bloom b = Al<Bloom>(p); b.intensity.Override(0.25f); b.threshold.Override(1.1f); b.scatter.Override(0.55f); b.tint.Override(Color.white);
+        Vignette vg = Al<Vignette>(p); vg.intensity.Override(0.2f); vg.smoothness.Override(0.5f);
+        ColorAdjustments ca = Al<ColorAdjustments>(p); ca.postExposure.Override(0.05f); ca.contrast.Override(8f); ca.saturation.Override(4f); ca.colorFilter.Override(Color.white);
         LiftGammaGain lgg = Al<LiftGammaGain>(p);
-        lgg.lift.Override(new Vector4(0.985f, 0.99f, 1.025f, 0.012f));
-        lgg.gain.Override(new Vector4(1.03f, 1.0f, 0.96f, 0.04f));
-        Tonemapping tm = Al<Tonemapping>(p); tm.mode.Override(TonemappingMode.ACES);
-        FilmGrain fg = Al<FilmGrain>(p); fg.intensity.Override(0.14f);
+        lgg.lift.Override(new Vector4(1f, 1f, 1f, 0f));
+        lgg.gain.Override(new Vector4(1f, 1f, 1f, 0f));
+        Tonemapping tm = Al<Tonemapping>(p); tm.mode.Override(TonemappingMode.Neutral);
+        FilmGrain fg = Al<FilmGrain>(p); fg.intensity.Override(0.05f);
         EditorUtility.SetDirty(p);
+    }
+
+    static void IsikAyari(string ad, Color renk, float guc)
+    {
+        GameObject g = AfterHoursIcerik.Bul(ad);
+        if (g == null || g.GetComponent<Light>() == null) return;
+        g.GetComponent<Light>().color = renk;
+        g.GetComponent<Light>().intensity = guc;
+    }
+
+    // Play'e basmadan kontrol: oyun kamerasını üç noktaya götürüp Temp/on_N.png çeker (sahne kaydedilmez)
+    public static void Onizle()
+    {
+        Camera cam = Camera.main;
+        Transform rig = AfterHoursIcerik.Bul("CameraRig").transform;
+        Vector3 eski = rig.position; float eskiBoy = cam.orthographicSize;
+        Vector4[] yer = { new Vector4(1.5f, 0, 1.5f, eskiBoy), new Vector4(-6f, 0, 3.5f, 4.4f), new Vector4(1f, 0, -3f, 4.4f), new Vector4(6.5f, 0, 3f, 4.4f) };
+        for (int i = 0; i < yer.Length; i++)
+        {
+            rig.position = new Vector3(yer[i].x, eski.y, yer[i].z); cam.orthographicSize = yer[i].w;
+            RenderTexture rt = new RenderTexture(1390, 782, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            cam.targetTexture = rt; cam.Render(); cam.Render();
+            RenderTexture.active = rt;
+            Texture2D t = new Texture2D(1390, 782, TextureFormat.RGB24, false);
+            t.ReadPixels(new Rect(0, 0, 1390, 782), 0, 0); t.Apply();
+            System.IO.File.WriteAllBytes("Temp/on_" + i + ".png", t.EncodeToPNG());
+            RenderTexture.active = null; cam.targetTexture = null;
+            Object.DestroyImmediate(rt); Object.DestroyImmediate(t);
+        }
+        rig.position = eski; cam.orthographicSize = eskiBoy;
+        ClaudeKopru.Yaz("onizle");
     }
 
     static T Al<T>(VolumeProfile p) where T : VolumeComponent
@@ -106,37 +142,43 @@ public static class AfterHoursGorsel
         return c;
     }
 
-    // Görev listesi açık zeminde de okunsun
+    // Eski geçişli zemini kaldır (yazı zeminlerini artık YaziZemini çalışırken kuruyor)
     static void HudZemin()
     {
         GameObject hud = AfterHoursIcerik.Bul("UI_v3_HUD");
         Canvas c = hud.GetComponentInChildren<Canvas>(true) ?? hud.GetComponentInParent<Canvas>(true);
         Transform eski = c.transform.Find("GorevZemin");
         if (eski != null) Object.DestroyImmediate(eski.gameObject);
-        GameObject g = new GameObject("GorevZemin", typeof(RectTransform), typeof(UnityEngine.UI.RawImage));
-        g.transform.SetParent(c.transform, false);
-        g.transform.SetAsFirstSibling();
-        RectTransform r = (RectTransform)g.transform;
-        r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 1);
-        r.anchoredPosition = Vector2.zero; r.sizeDelta = new Vector2(860f, 520f);
-        string yol = Klasor + "/HudGecis.asset";
-        Texture2D t = AssetDatabase.LoadAssetAtPath<Texture2D>(yol);
-        if (t == null)
-        {
-            t = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
-            {
-                float a = Mathf.SmoothStep(0, 1, 1f - x / 63f) * Mathf.SmoothStep(0, 1, Mathf.Clamp01(y / 34f));
-                t.SetPixel(x, y, new Color(0.05f, 0.035f, 0.03f, Mathf.Clamp01(a * 1.25f) * 0.86f));
-            }
-            t.Apply(); AssetDatabase.CreateAsset(t, yol);
-        }
-        UnityEngine.UI.RawImage im = g.GetComponent<UnityEngine.UI.RawImage>();
-        im.texture = t; im.raycastTarget = false;
+    }
+
+    // Açık zeminde de okunan yazı: koyu dış çizgi + yumuşak gölge
+    static Material OkunurYazi(TMP_FontAsset f)
+    {
+        string yol = Klasor + "/Isim_Yazi.mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(yol);
+        if (m == null) { m = new Material(f.material); AssetDatabase.CreateAsset(m, yol); }
+        m.SetTexture("_MainTex", f.atlasTexture);
+        m.EnableKeyword("OUTLINE_ON");
+        m.SetColor("_OutlineColor", new Color32(34, 24, 20, 255));
+        m.SetFloat("_OutlineWidth", 0.24f);
+        m.SetFloat("_FaceDilate", 0.16f);
+        EditorUtility.SetDirty(m);
+        return m;
     }
 
     static void Isimler()
     {
+        GameObject saatci = AfterHoursIcerik.Bul("Tabela_SAATÇİ");
+        if (saatci != null) saatci.GetComponent<TextMeshPro>().color = new Color32(112, 32, 28, 255);
+        GameObject dolap = AfterHoursIcerik.Bul("SesSistemi");
+        if (dolap != null && dolap.GetComponent<MeshRenderer>() != null)
+            dolap.GetComponent<MeshRenderer>().sharedMaterial = M("SesDolabi", new Color32(52, 50, 54, 255), 0.35f, 0.1f);
+        foreach (Ani a in Object.FindObjectsByType<Ani>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            Light al = a.GetComponentInChildren<Light>(true);
+            if (al != null) { al.intensity = 0.7f; al.color = new Color(1f, 0.86f, 0.62f); }
+        }
+
         TMP_FontAsset f = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/BarlowCondensed-Bold SDF.asset");
         foreach (TextMeshPro t in Object.FindObjectsByType<TextMeshPro>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
@@ -144,13 +186,13 @@ public static class AfterHoursGorsel
             while (kap != null && kap.name != "IsimEtiketi" && kap.name != "GorevIsareti") kap = kap.parent;
             if (kap == null) continue;
             t.font = f;
-            t.fontSharedMaterial = f.material;
+            t.fontSharedMaterial = OkunurYazi(f);
             if (kap.name == "GorevIsareti") { t.fontSize = 6.5f; t.color = new Color32(255, 190, 92, 255); t.fontStyle = FontStyles.Normal; continue; }
             bool sen = kap.parent != null && kap.parent.name == "Player";
             t.gameObject.SetActive(!sen);
             if (sen) continue;
             t.fontSize = 2.5f; t.characterSpacing = 6f; t.fontStyle = FontStyles.UpperCase;
-            t.color = new Color32(240, 226, 200, 235);
+            t.color = new Color32(255, 246, 228, 255);
             if (kap.GetComponent<IsimEtiketi>() == null) kap.gameObject.AddComponent<IsimEtiketi>();
         }
     }
@@ -159,7 +201,7 @@ public static class AfterHoursGorsel
     static void Lambalar(Transform kok)
     {
         Material pirinc = M("Lamba_Pirinc", new Color32(150, 104, 48, 255), 0.65f, 0.6f);
-        Material halka = Isikli("Lamba_Halka", new Color(1f, 0.74f, 0.42f), 5f);
+        Material halka = Isikli("Lamba_Halka", new Color(1f, 0.88f, 0.7f), 1.5f);
         foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
         {
             if (t.name != "AsmaLamba") continue;
@@ -167,8 +209,7 @@ public static class AfterHoursGorsel
             if (ab != null) { ab.localScale = new Vector3(0.46f, 0.09f, 0.46f); ab.GetComponent<MeshRenderer>().sharedMaterial = pirinc; }
             if (am != null) { am.localScale = new Vector3(0.56f, 0.05f, 0.56f); am.localPosition = new Vector3(0, 3.27f, 0); am.GetComponent<MeshRenderer>().sharedMaterial = halka; }
             Light li = t.GetComponentInChildren<Light>();
-            if (li != null) { li.intensity = 6.5f; li.range = 7f; }
-            Huzme(kok, t.position + Vector3.up * 3.2f, 0.26f, 1.7f, 3.1f, new Color(1f, 0.7f, 0.38f, 0.085f));
+            if (li != null) { li.intensity = 2f; li.range = 5.5f; li.color = new Color32(255, 230, 196, 255); }
         }
     }
 
@@ -179,7 +220,7 @@ public static class AfterHoursGorsel
         Material metal = M("Sahne_Metal", new Color32(168, 168, 172, 255), 0.75f, 0.8f);
         Material plak = M("Sahne_Plak", new Color32(14, 14, 16, 255), 0.85f, 0f);
         Material etiket = M("Sahne_PlakEtiket", new Color32(206, 92, 44, 255), 0.3f, 0f);
-        Material serit = Isikli("Sahne_Serit", new Color(1f, 0.5f, 0.2f), 3.2f);
+        Material serit = Isikli("Sahne_Serit", new Color(1f, 0.62f, 0.36f), 1.3f);
         Material yesil = Isikli("Sahne_Led", new Color(0.3f, 1f, 0.5f), 3f);
 
         // Sahne kenarında ışık şeridi (6 x 3 m, üstü 0.5 m)
@@ -226,7 +267,7 @@ public static class AfterHoursGorsel
 
         // Boşluk rengi: siyaha yakın sıcak gece
         Camera cam = Camera.main;
-        if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color32(13, 10, 9, 255); }
+        if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color32(24, 23, 26, 255); }
 
         // Sahne spotları: yayın başlayınca yanar
         Light[] spot = new Light[3];
@@ -249,7 +290,6 @@ public static class AfterHoursGorsel
         d.arraySize = 3;
         for (int i = 0; i < 3; i++) d.GetArrayElementAtIndex(i).objectReferenceValue = spot[i];
         so.ApplyModifiedProperties();
-        Huzme(kok, new Vector3(0, 4.2f, -5f), 0.3f, 1.9f, 3.7f, new Color(1f, 0.55f, 0.28f, 0.07f));
     }
 
     static void Tezgahlar(Transform kok)
@@ -289,9 +329,9 @@ public static class AfterHoursGorsel
         g.transform.position = new Vector3(0, 2f, 0.5f);
         ParticleSystem ps = g.AddComponent<ParticleSystem>();
         ps.Stop();
-        var m = ps.main; m.startLifetime = 9f; m.startSpeed = 0.05f; m.startSize = new ParticleSystem.MinMaxCurve(0.018f, 0.045f); m.maxParticles = 260; m.prewarm = true;
-        m.startColor = new Color(1f, 0.82f, 0.55f, 0.5f); m.simulationSpace = ParticleSystemSimulationSpace.World;
-        var e = ps.emission; e.rateOverTime = 26f;
+        var m = ps.main; m.startLifetime = 9f; m.startSpeed = 0.05f; m.startSize = new ParticleSystem.MinMaxCurve(0.018f, 0.045f); m.maxParticles = 90; m.prewarm = true;
+        m.startColor = new Color(1f, 0.96f, 0.9f, 0.3f); m.simulationSpace = ParticleSystemSimulationSpace.World;
+        var e = ps.emission; e.rateOverTime = 9f;
         var s = ps.shape; s.shapeType = ParticleSystemShapeType.Box; s.scale = new Vector3(20f, 3.4f, 13f);
         var n = ps.noise; n.enabled = true; n.strength = 0.09f; n.frequency = 0.3f;
         var c = ps.colorOverLifetime; c.enabled = true;

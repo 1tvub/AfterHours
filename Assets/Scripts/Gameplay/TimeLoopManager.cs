@@ -157,6 +157,9 @@ public class TimeLoopManager : MonoBehaviour
         IpucuDefteri.DonguBasladi(); GecmisEtkisi.DonguBasladi();
         if (sonucPaneli != null) sonucPaneli.SetActive(false);
         if (bildirimText != null) bildirimText.text = "";
+        YaziZemini.Ekle(new Vector2(22f, 18f), 0.74f, hedefText, donguBaslikText);
+        YaziZemini.Ekle(new Vector2(26f, 14f), 0.78f, bildirimText);
+        YaziZemini.Ekle(new Vector2(24f, 8f), 0.62f, sureText);
         HedefleriGuncelle();
     }
 
