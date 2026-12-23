@@ -23,6 +23,7 @@ public static class AfterHoursHikaye
     // Bilgiye bağlı diyaloglarda kullanılan ipuçları (metinler birebir aynı olmalı)
     public const string IpZarf = "Kurye girişte Selim'den bir zarf aldı.";
     public const string IpDegistirme = "Kurye, DJ masadan ayrılınca kaseti değiştiriyor.";
+    public const string IpYaklasma = "Kurye DJ'in masasındaki kasete yaklaşıyor, biri görünce geri çekiliyor.";
     public const string IpItiraf = "Kurye itiraf etti: Selim ona para teklif etmiş.";
 
     // ---------- Ortak: kamera yönetmeni + klavye paneli ----------
@@ -192,7 +193,7 @@ public static class AfterHoursHikaye
         Plan(pl.GetArrayElementAtIndex(1), "Kaset", SabotajciAI.PlanTuru.Degistir, 30f, 62f, wpKuryeMasa, ms.transform, masaSlot, sahte.GetComponent<CarryableObject>(), true,
             "", "Kurye DJ'in masasındaki kaseti cebindekiyle değiştirdi!", "",
             IpDegistirme, "Gece yarısı kaset boş çıktı: biri masadaki kaseti değiştirmiş.",
-            "Kurye masaya yaklaştı ama yanında biri vardı; geri çekildi.", "Kurye biri bakarken kasete dokunmuyor.");
+            "Kurye masaya yaklaştı ama yanında biri vardı; geri çekildi.", IpYaklasma);
         so.ApplyModifiedProperties();
         NPCRoutine kr = kurye.GetComponent<NPCRoutine>();
         Diyalog("NPC_Kurye", new[]
@@ -209,7 +210,14 @@ public static class AfterHoursHikaye
                 "Ama yanılmışım. Bu pasaj benim de evimdi.",
                 "Gerçek kaset bende. Al, masaya koyuyorum. Yayını sen kurtar, çırak."
             }, IpItiraf, "itiraf", false, null, true, true),
+            K("İtiraf (yaklaşma)", new[] { IpZarf, IpYaklasma }, new[]
+            {
+                "…Masaya neden yaklaştığımı da gördün, zarfı da.",
+                "Selim, annemin hastane borcunu kapatacaktı. Tek istediği o kaseti boş bir kasetle değiştirmemdi.",
+                "Bu pasaj benim de evimdi. Yapmayacağım. Söz."
+            }, IpItiraf, "itiraf", false, null, true, true),
             K("Sadece zarf", new[] { IpZarf }, new[] { "Zarf mı? Kira parası. Sana ne?", "Kanıtın yoksa beni rahat bırak." }, "", "", false, null, false, false),
+            K("Sadece yaklaşma", new[] { IpYaklasma }, new[] { "Masaya mı? Kasete bakıyordum sadece. Yasak mı?" }, "", "", false, null, false, false),
             K("Sadece kaset", new[] { IpDegistirme }, new[] { "Kaset mi? Ben sadece masaya baktım.", "Neden yapayım böyle bir şey? Sebebim ne olabilir ki?" }, "", "", false, null, false, false)
         });
 
@@ -224,6 +232,8 @@ public static class AfterHoursHikaye
         "DJ birazdan plaklar için dükkâna gidecek; kaset masada yalnız kalacak.", null, "", false);
         Kosullu("NPC_DJ", new[]
         {
+            K("Uyarı (yaklaşma)", new[] { IpYaklasma }, new[] { "Kurye kasetin etrafında mı dolanıyor? Garip.", "Tamam, bu gece masadan ayrılmam." },
+                "DJ masadan ayrılmayacak.", "", true, wpSahneUstu, false, true),
             K("Uyarı", new[] { IpDegistirme }, new[] { "Kaset mi değiştiriliyor? Kim?", "Tamam. Bu gece masadan bir adım ayrılmam." },
                 "DJ masadan ayrılmayacak.", "", true, wpSahneUstu, false, true)
         });

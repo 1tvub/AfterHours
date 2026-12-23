@@ -43,31 +43,40 @@ public class TusPaneli : MonoBehaviour
     {
         RectTransform rt = (RectTransform)transform;
         rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
-        rt.anchoredPosition = new Vector2(44f, 34f);
-        rt.sizeDelta = new Vector2(900f, 170f);
+        rt.anchoredPosition = new Vector2(44f, 26f);
+        rt.sizeDelta = new Vector2(900f, 190f);
+        grup = gameObject.AddComponent<CanvasGroup>();
+        grup.interactable = false; grup.blocksRaycasts = false;
 
         float b = tusBoyu, a = 7f;
-        // Hareket kümesi
-        Etiket("HAREKET", new Vector2(0f, b * 2 + a + 10f));
-        Ekle("W", Key.W, new Vector2(b + a, b + a), b);
-        Ekle("A", Key.A, new Vector2(0f, 0f), b);
-        Ekle("S", Key.S, new Vector2(b + a, 0f), b);
-        Ekle("D", Key.D, new Vector2((b + a) * 2, 0f), b);
+        float alt = EtiketAlani + 6f;        // Tuşların alt kenarı (altında etiket şeridi)
+        // Hareket kümesi: W üstte, A S D altta; "HAREKET" en altta ortalı
+        Ekle("W", Key.W, new Vector2(b + a, alt + b + a), b);
+        Ekle("A", Key.A, new Vector2(0f, alt), b);
+        Ekle("S", Key.S, new Vector2(b + a, alt), b);
+        Ekle("D", Key.D, new Vector2((b + a) * 2, alt), b);
+        Etiket("HAREKET", 0f, b * 3 + a * 2);
 
-        float x = (b + a) * 3 + 34f;
-        x = Grup("KOŞ", "Shift", Key.LeftShift, x, b * 1.9f);
-        x = Grup("KONUŞ", "E", Key.E, x, b);
-        x = Grup("AL · BIRAK", "F", Key.F, x, b);
-        x = Grup("DEFTER", "H", Key.H, x, b);
-        x = Grup("GERİ SAR", "R", Key.R, x, b);
-        Grup("HARİTA", "Tab", Key.Tab, x, b * 1.5f);
+        float x = (b + a) * 3 + 30f;
+        x = Grup("KOŞ", "Shift", Key.LeftShift, x, b * 1.7f, alt);
+        x = Grup("KONUŞ", "E", Key.E, x, b, alt);
+        x = Grup("AL\nBIRAK", "F", Key.F, x, b, alt);
+        x = Grup("DEFTER", "H", Key.H, x, b, alt);
+        x = Grup("GERİ\nSAR", "R", Key.R, x, b, alt);
+        Grup("HARİTA", "Tab", Key.Tab, x, b * 1.4f, alt);
     }
 
-    private float Grup(string etiket, string harf, Key k, float x, float genislik)
+    private const float EtiketAlani = 40f;
+    private const float SutunGenisligi = 74f;
+    private CanvasGroup grup;
+
+    // Tuş ortada, adı altında; sütun genişliği en az SutunGenisligi
+    private float Grup(string etiket, string harf, Key k, float x, float genislik, float alt)
     {
-        Etiket(etiket, new Vector2(x, tusBoyu + 10f));
-        Ekle(harf, k, new Vector2(x, 0f), genislik);
-        return x + Mathf.Max(genislik, etiket.Length * 10.5f) + 22f;
+        float sutun = Mathf.Max(genislik, SutunGenisligi);
+        Ekle(harf, k, new Vector2(x + (sutun - genislik) * 0.5f, alt), genislik);
+        Etiket(etiket, x, sutun);
+        return x + sutun + 12f;
     }
 
     private void Ekle(string harf, Key k, Vector2 konum, float genislik)
@@ -109,17 +118,19 @@ public class TusPaneli : MonoBehaviour
         tuslar.Add(new Tus { tus = k, zemin = ci, golge = gi, kapak = crt, yazi = tm });
     }
 
-    private void Etiket(string yazi, Vector2 konum)
+    private void Etiket(string yazi, float x, float genislik)
     {
         GameObject t = new GameObject("Etiket_" + yazi, typeof(RectTransform));
         t.transform.SetParent(transform, false);
         RectTransform rt = (RectTransform)t.transform;
         rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
-        rt.anchoredPosition = konum;
-        rt.sizeDelta = new Vector2(160f, 22f);
+        rt.anchoredPosition = new Vector2(x - 8f, 0f);
+        rt.sizeDelta = new Vector2(genislik + 16f, EtiketAlani);
         TextMeshProUGUI tm = t.AddComponent<TextMeshProUGUI>();
-        tm.text = yazi; tm.fontSize = 16f; tm.color = Soluk; tm.characterSpacing = 6f;
-        tm.alignment = TextAlignmentOptions.BottomLeft;
+        tm.text = yazi; tm.fontSize = 14f; tm.color = Soluk; tm.characterSpacing = 4f;
+        tm.lineSpacing = -18f;
+        tm.alignment = TextAlignmentOptions.Top;
+        tm.textWrappingMode = TextWrappingModes.NoWrap;
         if (font != null) tm.font = font;
     }
 
@@ -134,6 +145,10 @@ public class TusPaneli : MonoBehaviour
     {
         Keyboard kb = Keyboard.current;
         float dt = Time.unscaledDeltaTime;
+
+        // Konuşma ya da sonuç ekranı açıkken panel yumuşakça gizlenir
+        bool gizle = (DialogueUI.Instance != null && DialogueUI.Instance.Acik) || Time.timeScale == 0f;
+        if (grup != null) grup.alpha = Mathf.MoveTowards(grup.alpha, gizle ? 0f : 1f, dt * 6f);
         float nabiz = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
 
         foreach (Tus t in tuslar)
