@@ -12,7 +12,7 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent))]
 public class SabotajciAI : MonoBehaviour
 {
-    public enum PlanTuru { Pano, Kablo, Kaset, Bulusma, Degistir }
+    public enum PlanTuru { Pano, Kablo, Kaset, Bulusma, Degistir, Birak }
 
     [Serializable]
     public class Plan
@@ -27,7 +27,10 @@ public class SabotajciAI : MonoBehaviour
         public string gerekenEsya = "Kilit";    // Pano: bu eşya yuvadaysa kilitli
         public string kasetEsyasi = "DogruCD";  // Kaset: çalınacak eşya
         public bool oyuncuTanik = false;        // Oyuncu yakındaysa da vazgeçsin mi
-        public CarryableObject sahteEsya;       // Degistir: yerine konacak sahte kaset
+        public CarryableObject sahteEsya;       // Degistir/Birak: sahte kaset
+        public PlacementSlot sahteKaynakSlot;   // Degistir: sahte kaset önce burada beklemeli (oyuncu alırsa plan bozulur)
+        public string fisiltiKonusan = "Selim";  // Bulusma: oyuncu yakındaysa duyduğu konuşma
+        [TextArea] public string[] fisiltiSatirlari;
 
         [TextArea] public string basariMesaji;     // Sonuç ekranı
         public string basariKaydiGoruldu;          // Döngü Kaydı (oyuncu gördüyse)
@@ -109,10 +112,20 @@ public class SabotajciAI : MonoBehaviour
         return f.magnitude <= mesafe;
     }
 
+    private bool fisilti;
+
     private void Update()
     {
         if (bitti || planlar == null || GameClock.Instance == null || !GameClock.Instance.Calisiyor) return;
         float t = GameClock.Instance.Zaman;
+
+        // Fısıltı sürerken iki taraf da yerinde kalır
+        if (fisilti)
+        {
+            if (DialogueUI.Instance == null || !DialogueUI.Instance.Acik) { fisilti = false; Debug.Log("[Sabotajcı] fısıltı bitti t=" + t); }
+            else { if (agent != null && agent.isOnNavMesh) agent.isStopped = true; return; }
+            if (agent != null && agent.isOnNavMesh) agent.isStopped = false;
+        }
 
         if (sira >= planlar.Length) return;
         Plan p = planlar[sira];
@@ -145,6 +158,20 @@ public class SabotajciAI : MonoBehaviour
 
     private void PlanaBasla(Plan p)
     {
+        Debug.Log("[Sabotajcı] " + ad + " plana başladı: " + p.ad + " t=" + GameClock.Instance.Zaman);
+        if (p.tur == PlanTuru.Degistir && p.sahteKaynakSlot != null && p.sahteEsya != null)
+        {
+            CarryableObject bekleyen = p.sahteKaynakSlot.Icerik;
+            if (bekleyen != p.sahteEsya)
+            {
+                if (LoopLog.Instance != null) LoopLog.Instance.Ekle(p.engelKaydi);
+                Engellendi(p, p.engelIpucu);
+                return;
+            }
+            p.sahteEsya.Tut(transform);                 // cebine koydu
+            p.sahteEsya.gameObject.SetActive(false);
+        }
+
         NavMeshPath yol = new NavMeshPath();
         bool bulundu = agent.CalculatePath(p.hedef.position, yol);
         if (!bulundu || yol.status != NavMeshPathStatus.PathComplete)
@@ -186,6 +213,30 @@ public class SabotajciAI : MonoBehaviour
         if (p.tur == PlanTuru.Bulusma)
         {
             Kaydet(goruldu, p.basariKaydiGoruldu, null, null);
+            if (goruldu)
+            {
+                if (p.fisiltiSatirlari != null && p.fisiltiSatirlari.Length > 0 && DialogueUI.Instance != null && !DialogueUI.Instance.Acik)
+                {
+                    string ip = p.ipucuGoruldu;
+                    fisilti = true;
+                    Debug.Log("[Sabotajcı] fısıltı başladı acik=" + DialogueUI.Instance.Acik);
+                    DialogueUI.Instance.Baslat(p.fisiltiKonusan, p.fisiltiSatirlari, () => IpucuDefteri.Ekle(ip));
+                }
+                else IpucuDefteri.Ekle(p.ipucuGoruldu);
+            }
+            SiradakiPlan();
+            return;
+        }
+
+        if (p.tur == PlanTuru.Birak)
+        {
+            Debug.Log("[Sabotajcı] " + ad + " bıraktı t=" + GameClock.Instance.Zaman + " görüldü=" + goruldu);
+            if (p.sahteEsya != null && p.slot != null)
+            {
+                p.sahteEsya.gameObject.SetActive(true);
+                p.slot.Yerlestir(p.sahteEsya);
+            }
+            Kaydet(goruldu, p.basariKaydiGoruldu, null, null);
             if (goruldu) IpucuDefteri.Ekle(p.ipucuGoruldu);
             SiradakiPlan();
             return;
@@ -226,6 +277,7 @@ public class SabotajciAI : MonoBehaviour
                     if (p.sahteEsya != null)
                     {
                         p.sahteEsya.gameObject.SetActive(true);
+                        p.sahteEsya.transform.SetParent(null);
                         p.slot.Yerlestir(p.sahteEsya);
                     }
                     KasetDegisti = true;

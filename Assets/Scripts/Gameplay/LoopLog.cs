@@ -108,6 +108,7 @@ public class LoopLog : MonoBehaviour
 
     private void TeslimOldu(ItemReceiver alici, CarryableObject esya)
     {
+        if (esya.EsyaAdi == "YanlisCD" && FindAnyObjectByType<KostebekYonetici>() != null) return;
         Ekle(alici.Rutin.NpcAdi + " teslim aldı: " + GorunenAd(esya));
     }
 

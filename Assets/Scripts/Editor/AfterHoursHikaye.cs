@@ -21,7 +21,8 @@ public static class AfterHoursHikaye
     const string Epilog = "Assets/Scenes/02_Epilog_2026.unity";
 
     // Bilgiye bağlı diyaloglarda kullanılan ipuçları (metinler birebir aynı olmalı)
-    public const string IpZarf = "Kurye girişte Selim'den bir zarf aldı.";
+    public const string IpZarf = "Girişte Selim, kuryeye etiketsiz bir kaset verdi: ‘DJ kalkınca değiştir.’";
+    public const string IpBirak = "Kurye etiketsiz kaseti bir süre bankın üstünde bırakıyor.";
     public const string IpDegistirme = "Kurye, DJ masadan ayrılınca kaseti değiştiriyor.";
     public const string IpYaklasma = "Kurye DJ'in masasındaki kasete yaklaşıyor, biri görünce geri çekiliyor.";
     public const string IpItiraf = "Kurye itiraf etti: Selim ona para teklif etmiş.";
@@ -100,6 +101,7 @@ public static class AfterHoursHikaye
         Ayarla(t, "sonrakiSahne", "Level_Sabotaj");
         Ayarla(t, "kazanmaMesaji", "Son yayın başladı. Pasajda doğru kayıt çalıyor.\nAma sahnenin arkasında, şapkalı bir adam saatine bakıyordu…");
 
+        DJSahneUstu();
         Kaydet();
         ClaudeKopru.Yaz("Başlangıç bölümü hazır");
     }
@@ -113,6 +115,15 @@ public static class AfterHoursHikaye
         TimeLoopManager t = Object.FindAnyObjectByType<TimeLoopManager>(FindObjectsInactive.Include);
         AfterHoursEsya.Kasetler();
         Ayarla(t, "bolumEtiketi", "GÜN 1");
+        DJSahneUstu();
+        Akis((14f, "Selim elektrik panosuna yürüyor", "Selim gecenin başında elektrik panosuna gidip şalteri indiriyor.|Işıklar döngünün başında sönüyor. Pano sağ duvarda, servisin önünde.|Pano kilitliyken Selim bir sonraki planına geçiyor."),
+             (26f, "Selim sahnedeki ses kablosuna yürüyor", "Selim sahnedeki ses kablosunu kesmeye gidiyor. Usta oradaysa yaklaşamaz.|Ses sahnede kesildi. Ses sisteminin başında kimse yoktu.|Selim yanında biri varken iş yapmıyor."),
+             (30f, "DJ sahneye çıkıyor", ""),
+             (40f, "Selim müzik dükkânındaki kasete yürüyor", "Selim, kurye gelmeden kaseti tezgâhtan çalmaya gidiyor.|Kaset, kurye almadan önce tezgâhtan kayboluyor.|Kaset tezgâhta değilse Selim eli boş kalıyor."),
+             (44f, "Usta ses sistemine gidiyor", ""),
+             (48f, "Kurye kaseti almaya dükkâna gidiyor", ""),
+             (58f, "Kurye kaseti sahneye götürüyor", ""),
+             (80f, "Gece yarısı · yayın", ""));
         Ayarla(t, "sonrakiSahne", "Level_Kostebek");
         Ayarla(t, "kazanmaMesaji", "Gece yarısı. İlk notalar hoparlörlerden yükseldi.\nSelim eli boş çıktı. Ama kapıdan çıkarken birine göz kırptı…");
         Kaydet();
@@ -179,63 +190,94 @@ public static class AfterHoursHikaye
         Rutin("NPC_Teknisyen", ("Panonun kilidini kontrol ediyor", 12f, wpPano), ("Ses sistemine gidiyor", 36f, wpSes));
         Rutin("NPC_Kurye");
 
-        // Kurye: köstebek
+        // Kurye: köstebek — girişte Selim'den sahte kaseti alır, bankta bırakır, DJ gidince masadaki kaseti değiştirir
         foreach (var c in kurye.GetComponents<NPCCourier>()) Object.DestroyImmediate(c);
+        Transform wpKuryeBank = Nokta("WP_Kurye_Bank", wp, new Vector3(-5.2f, 0f, -6.1f));
+        GameObject bs = new GameObject("Slot_Bank");
+        bs.transform.position = new Vector3(-5.6f, 0.8f, -7.0f);
+        PlacementSlot bankSlot = bs.AddComponent<PlacementSlot>();
+        Ayarla(bankSlot, "etiket", "Bank");
+        foreach (Inspectable ki in kurye.GetComponentsInChildren<Inspectable>(true)) Ayarla(ki, "etiket", "Kurye — Bu gece tuhaf. Gözünü ondan ayırma.");
+        if (sahte.GetComponent<Inspectable>() != null) Ayarla(sahte.GetComponent<Inspectable>(), "etiket", "Etiketsiz kaset — ‘Son Yayın’ etiketi aceleyle yapıştırılmış");
+
         SabotajciAI kai = kurye.AddComponent<SabotajciAI>();
         SerializedObject so = new SerializedObject(kai);
         so.FindProperty("ad").stringValue = "Kurye";
         so.FindProperty("cikis").objectReferenceValue = wpKuryeDinlen;
-        so.FindProperty("tanikMesafesi").floatValue = 3.6f;
-        so.FindProperty("gorusMesafesi").floatValue = 5.5f;
+        so.FindProperty("tanikMesafesi").floatValue = 3.2f;
+        so.FindProperty("gorusMesafesi").floatValue = 7f;
         SerializedProperty pl = so.FindProperty("planlar");
-        pl.arraySize = 2;
+        pl.arraySize = 3;
         Plan(pl.GetArrayElementAtIndex(0), "Buluşma", SabotajciAI.PlanTuru.Bulusma, 6f, 30f, wpBulusma, selim.transform, null, null, false,
-            "", "Kurye pasaj girişinde Selim'le fısıldaştı; Selim ona bir zarf uzattı.", "",
+            "", "Girişte Selim kuryeye etiketsiz bir kaset verdi.", "",
             IpZarf, "", "", "");
-        Plan(pl.GetArrayElementAtIndex(1), "Kaset", SabotajciAI.PlanTuru.Degistir, 30f, 62f, wpKuryeMasa, ms.transform, masaSlot, sahte.GetComponent<CarryableObject>(), true,
+        SerializedProperty f = pl.GetArrayElementAtIndex(0).FindPropertyRelative("fisiltiSatirlari");
+        Dizi(f, new[]
+        {
+            "(fısıldayarak) Al bunu. Görünüşü aynı, içi boş.",
+            "DJ masadan kalkınca gerçeğiyle değiştir. Borcunu ben kapatırım, söz.",
+            "(Kurye) …Tamam. Ama kimse görmeyecek."
+        });
+        pl.GetArrayElementAtIndex(0).FindPropertyRelative("fisiltiKonusan").stringValue = "Selim";
+        Plan(pl.GetArrayElementAtIndex(1), "Bekleme", SabotajciAI.PlanTuru.Birak, 13f, 40f, wpKuryeBank, bs.transform, bankSlot, sahte.GetComponent<CarryableObject>(), false,
+            "", "Kurye bankın üstüne etiketsiz bir kaset bırakıp oturdu.", "",
+            IpBirak, "", "", "");
+        Plan(pl.GetArrayElementAtIndex(2), "Kaset", SabotajciAI.PlanTuru.Degistir, 32f, 62f, wpKuryeMasa, ms.transform, masaSlot, sahte.GetComponent<CarryableObject>(), true,
             "", "Kurye DJ'in masasındaki kaseti cebindekiyle değiştirdi!", "",
             IpDegistirme, "Gece yarısı kaset boş çıktı: biri masadaki kaseti değiştirmiş.",
-            "Kurye masaya yaklaştı ama yanında biri vardı; geri çekildi.", IpYaklasma);
+            "Kurye bankta kaseti bulamadı; telaşla etrafına bakıp uzaklaştı.", "Sahte kaset olmadan kurye eli boş kalıyor. Ama onu kimin gönderdiğini kanıtlamak için girişteki konuşmayı duymalısın.");
+        pl.GetArrayElementAtIndex(2).FindPropertyRelative("sahteKaynakSlot").objectReferenceValue = bankSlot;
         so.ApplyModifiedProperties();
-        NPCRoutine kr = kurye.GetComponent<NPCRoutine>();
+
         Diyalog("NPC_Kurye", new[]
         {
             "Bu gece işim yok. Kaset zaten sahnede.",
             "Biraz dolaşacağım, sonra eve."
         }, new[] { "Ne var? İşim yok dedim ya. Biraz dolaşıyorum." }, "", null, "", false);
+        string[] itiraf =
+        {
+            "…Duydun demek. Girişteki konuşmayı da, kaseti de.",
+            "Selim annemin hastane borcunu kapatacaktı. Tek istediği o kasetti. Bir kaset, dedim, ne olacak ki…",
+            "Ama yanılmışım. Bu pasaj benim de evimdi.",
+            "Gerçek kaset masada kalacak. Yayını sen kurtar, çırak."
+        };
         Kosullu("NPC_Kurye", new[]
         {
-            K("İtiraf", new[] { IpZarf, IpDegistirme }, new[]
-            {
-                "…Gördün demek. Hem zarfı hem masayı.",
-                "Selim, annemin hastane borcunu kapatacaktı. Tek istediği o kasetti. Bir kaset, dedim, ne olacak ki…",
-                "Ama yanılmışım. Bu pasaj benim de evimdi.",
-                "Gerçek kaset bende. Al, masaya koyuyorum. Yayını sen kurtar, çırak."
-            }, IpItiraf, "itiraf", false, null, true, true),
-            K("İtiraf (yaklaşma)", new[] { IpZarf, IpYaklasma }, new[]
-            {
-                "…Masaya neden yaklaştığımı da gördün, zarfı da.",
-                "Selim, annemin hastane borcunu kapatacaktı. Tek istediği o kaseti boş bir kasetle değiştirmemdi.",
-                "Bu pasaj benim de evimdi. Yapmayacağım. Söz."
-            }, IpItiraf, "itiraf", false, null, true, true),
-            K("Sadece zarf", new[] { IpZarf }, new[] { "Zarf mı? Kira parası. Sana ne?", "Kanıtın yoksa beni rahat bırak." }, "", "", false, null, false, false),
-            K("Sadece yaklaşma", new[] { IpYaklasma }, new[] { "Masaya mı? Kasete bakıyordum sadece. Yasak mı?" }, "", "", false, null, false, false),
-            K("Sadece kaset", new[] { IpDegistirme }, new[] { "Kaset mi? Ben sadece masaya baktım.", "Neden yapayım böyle bir şey? Sebebim ne olabilir ki?" }, "", "", false, null, false, false)
+            K("İtiraf (değiştirme)", new[] { IpZarf, IpDegistirme }, itiraf, IpItiraf, "itiraf", false, null, true, true),
+            K("İtiraf (bank)", new[] { IpZarf, IpBirak }, itiraf, IpItiraf, "itiraf", false, null, true, true),
+            K("Sadece fısıltı", new[] { IpZarf }, new[] { "Selim'le mi? Hal hatır sordu, o kadar.", "Kanıtın yoksa beni rahat bırak." }, "", "", false, null, false, false),
+            K("Sadece kaset", new[] { IpBirak }, new[] { "O kaset mi? Bir arkadaşın, emanet.", "Bana ne soruyorsun?" }, "", "", false, null, false, false)
         });
 
-        // DJ: uyarılırsa masadan ayrılmaz
+        // Kanıt: sahte kaset DJ'e verilince
+        GameObject ky = new GameObject("KostebekYonetici");
+        KostebekYonetici kyo = ky.AddComponent<KostebekYonetici>();
+        SerializedObject kso = new SerializedObject(kyo);
+        ItemReceiver djAlici = AfterHoursIcerik.Bul("NPC_DJ").GetComponent<ItemReceiver>();
+        kso.FindProperty("dj").objectReferenceValue = djAlici;
+        kso.FindProperty("kurye").objectReferenceValue = kai;
+        kso.FindProperty("gerekenIpucu").stringValue = IpZarf;
+        kso.FindProperty("itirafIpucu").stringValue = IpItiraf;
+        kso.FindProperty("bilmiyorIpucu").stringValue = "DJ, sahte kasetin kimden geldiğini bilmeden kimseyi suçlayamaz. Girişte neler konuşuluyor?";
+        Dizi(kso.FindProperty("djSuclama"), new[] { "Etiketsiz… içi boş bir kaset. Girişte Selim'in verdiği bu muydu?", "KURYE! Buraya gel. Hemen." });
+        Dizi(kso.FindProperty("kuryeItiraf"), itiraf);
+        Dizi(kso.FindProperty("djBilmiyor"), new[] { "Etiketsiz, boş bir kaset? Kimin bu?", "Kimden geldiğini bilmeden kimseyi suçlayamam, çırak." });
+        kso.ApplyModifiedProperties();
+        SerializedObject dso = new SerializedObject(djAlici);
+        Dizi(dso.FindProperty("kabulEdilenEsyalar"), new[] { "DogruCD", "YanlisCD" });
+        dso.ApplyModifiedProperties();
+
+        // DJ: başta yön verir; uyarılırsa masadan ayrılmaz
         Diyalog("NPC_DJ", new[]
         {
             "Dün gece anlattıklarını herkese söyledim, çırak.",
             "Usta panoyu kendi eliyle kilitledi. Selim'i de pasaja sokmuyoruz; girişte dikiliyor.",
-            "Kaset sahnede, masamda. Gözüm üstünde.",
-            "Ama içim rahat değil. Selim hâlâ gülümsüyor… sanki içeride birini bulmuş gibi."
-        }, new[] { "Birazdan plakları almaya dükkâna gideceğim. Kaset masada kalır, merak etme." },
-        "DJ birazdan plaklar için dükkâna gidecek; kaset masada yalnız kalacak.", null, "", false);
+            "Kaset sahnede, masamda. Ama içim rahat değil. Selim hâlâ gülümsüyor…",
+            "Bir de kurye bu gece tuhaf. Birazdan girişe çıkacak; gözünü ondan ayırma."
+        }, new[] { "Kurye girişe çıktı mı? Peşini bırakma, çırak." },
+        "DJ: Kurye bu gece tuhaf, birazdan girişe çıkacak.", null, "", false);
         Kosullu("NPC_DJ", new[]
         {
-            K("Uyarı (yaklaşma)", new[] { IpYaklasma }, new[] { "Kurye kasetin etrafında mı dolanıyor? Garip.", "Tamam, bu gece masadan ayrılmam." },
-                "DJ masadan ayrılmayacak.", "", true, wpSahneUstu, false, true),
             K("Uyarı", new[] { IpDegistirme }, new[] { "Kaset mi değiştiriliyor? Kim?", "Tamam. Bu gece masadan bir adım ayrılmam." },
                 "DJ masadan ayrılmayacak.", "", true, wpSahneUstu, false, true)
         });
@@ -272,6 +314,14 @@ public static class AfterHoursHikaye
         Ayarla(t, "kazanmaMesaji", "Gece yarısı. Gerçek kaset döndü, ilk notalar pasajı doldurdu.\nKurye ağlayarak DJ'e sarıldı. Selim girişten sessizce uzaklaştı.");
         Ayarla(t, "sonrakiSahne", "02_Epilog_2026");
         Ayarla(t, "kasetSlotu", masaSlot);
+        Ayarla(t, "kanitEsyasi", "YanlisCD");
+        Akis((6f, "Kurye pasaj girişine çıkıyor", ""),
+             (10f, "Girişte Selim kuryeye bir şey veriyor", IpZarf),
+             (16f, "Kurye bankta bir kaset bırakıp oturuyor", IpBirak),
+             (24f, "DJ plaklar için dükkâna gidiyor", ""),
+             (32f, "Kurye DJ'in masasına yürüyor", IpDegistirme + "|Kurye bankta kaseti bulamadı; telaşla etrafına bakıp uzaklaştı."),
+             (40f, "Usta ses sistemine gidiyor", ""),
+             (80f, "Gece yarısı · yayın", ""));
         SerializedObject ts = new SerializedObject(t);
         ts.FindProperty("donguSuresi").floatValue = 80f;
         ts.ApplyModifiedProperties();
@@ -333,6 +383,68 @@ public static class AfterHoursHikaye
         so.ApplyModifiedProperties();
         Kaydet();
         ClaudeKopru.Yaz("Intro metni düzeltildi");
+    }
+
+    // ---------- GECE AKIŞI paneli ----------
+    static void Akis(params (float sn, string metin, string ipucu)[] satirlar)
+    {
+        foreach (AkisPaneli eski in Object.FindObjectsByType<AkisPaneli>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            Object.DestroyImmediate(eski.gameObject);
+        GameObject hud = AfterHoursIcerik.Bul("UI_v3_HUD");
+        Canvas c = hud.GetComponentInChildren<Canvas>(true) ?? hud.GetComponentInParent<Canvas>(true);
+        GameObject g = new GameObject("AkisPaneli", typeof(RectTransform));
+        g.transform.SetParent(c.transform, false);
+        AkisPaneli ap = g.AddComponent<AkisPaneli>();
+        SerializedObject so = new SerializedObject(ap);
+        so.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/IBMPlexMono-Regular SDF.asset");
+        SerializedProperty p = so.FindProperty("satirlar");
+        p.arraySize = satirlar.Length;
+        for (int i = 0; i < satirlar.Length; i++)
+        {
+            p.GetArrayElementAtIndex(i).FindPropertyRelative("saniye").floatValue = satirlar[i].sn;
+            p.GetArrayElementAtIndex(i).FindPropertyRelative("metin").stringValue = satirlar[i].metin;
+            p.GetArrayElementAtIndex(i).FindPropertyRelative("gerekenIpucu").stringValue = satirlar[i].ipucu;
+        }
+        so.ApplyModifiedProperties();
+    }
+
+    public static void DJRota()
+    {
+        SerializedObject so = new SerializedObject(AfterHoursIcerik.Bul("NPC_DJ").GetComponent<NPCRoutine>());
+        SerializedProperty a = so.FindProperty("adimlar");
+        string r = "DJ rota:";
+        for (int i = 0; i < a.arraySize; i++)
+        {
+            Object h = a.GetArrayElementAtIndex(i).FindPropertyRelative("hedef").objectReferenceValue;
+            r += " " + (h != null ? h.name : "null");
+        }
+        ClaudeKopru.Yaz(r);
+    }
+
+    // DJ sahnenin önünde değil, üstünde dursun
+    public static void DJSahneUstu()
+    {
+        GameObject sahne = AfterHoursIcerik.Bul("WP_Sahne");
+        GameObject ust = AfterHoursIcerik.Bul("WP_SahneUstu");
+        NPCRoutine dj = AfterHoursIcerik.Bul("NPC_DJ").GetComponent<NPCRoutine>();
+        SerializedObject so = new SerializedObject(dj);
+        SerializedProperty a = so.FindProperty("adimlar");
+        for (int i = 0; i < a.arraySize; i++)
+        {
+            SerializedProperty h = a.GetArrayElementAtIndex(i).FindPropertyRelative("hedef");
+            if (h.objectReferenceValue == sahne.transform) h.objectReferenceValue = ust.transform;
+        }
+        so.ApplyModifiedProperties();
+        LoopLog ll = Object.FindAnyObjectByType<LoopLog>(FindObjectsInactive.Include);
+        SerializedObject lso = new SerializedObject(ll);
+        SerializedProperty v = lso.FindProperty("varislar");
+        for (int i = 0; i < v.arraySize; i++)
+        {
+            SerializedProperty e = v.GetArrayElementAtIndex(i);
+            if (e.FindPropertyRelative("npc").objectReferenceValue == dj && e.FindPropertyRelative("yer").objectReferenceValue == sahne.transform)
+                e.FindPropertyRelative("yer").objectReferenceValue = ust.transform;
+        }
+        lso.ApplyModifiedProperties();
     }
 
     // ---------- yardımcılar ----------

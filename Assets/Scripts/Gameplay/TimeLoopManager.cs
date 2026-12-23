@@ -52,7 +52,8 @@ public class TimeLoopManager : MonoBehaviour
     [SerializeField] private AudioClip ipucuSesi;
     [SerializeField] private string bolumEtiketi = "";             // Örn. "GÜN 1" (HUD ve sonuç ekranı)
     [SerializeField] private PlacementSlot kasetSlotu;            // Gün 2: kaset bu yuvada durursa "DJ'de" sayılır
-    [SerializeField] private string hedef3Olay = "";              // Doluysa 3. hedef bu olayla tamamlanır (ör. "itiraf")
+    [SerializeField] private string hedef3Olay = "";
+    [SerializeField] private string kanitEsyasi = "";              // Gün 2: DJ'e verilince kaybettirmez (KostebekYonetici işler)              // Doluysa 3. hedef bu olayla tamamlanır (ör. "itiraf")
     [TextArea] [SerializeField] private string kasetYokMesaji = "Saat 00:00. DJ sahnede ama elinde kaset yok.\nYayın hiç başlamadı.";
     [TextArea] [SerializeField] private string hedef3EksikMesaji = "";
 
@@ -242,6 +243,7 @@ public class TimeLoopManager : MonoBehaviour
     private void TeslimOldu(ItemReceiver alici, CarryableObject esya)
     {
         if (alici != dj) return; // Sadece DJ'e yapılan teslimler bizi ilgilendiriyor
+        if (!string.IsNullOrEmpty(kanitEsyasi) && esya.EsyaAdi == kanitEsyasi) return;
 
         if (esya.EsyaAdi == "DogruCD")
         {
@@ -334,7 +336,7 @@ public class TimeLoopManager : MonoBehaviour
             else
             {
                 yeni = "<size=110%>" + gorevBasligi + "</size>\n\n" +
-                       HedefSatiri(dogruKayitDJde, hedef1Yazi) + "\n" +
+                       HedefSatiri(KasetHazir, hedef1Yazi) + "\n" +
                        HedefSatiri(sesSistemiHazir, hedef2Yazi);
                 if (!string.IsNullOrEmpty(hedef3Yazi) && !string.IsNullOrEmpty(hedef3Olay))
                     yeni += "\n" + HedefSatiri(olaylar.Contains(hedef3Olay), hedef3Yazi);
@@ -421,7 +423,7 @@ public class TimeLoopManager : MonoBehaviour
         if (sonucEkrani != null)
         {
             sonucEkrani.Goster(kazandi, mesaj,
-                dogruKayitDJde, hedef1Yazi,
+                KasetHazir, hedef1Yazi,
                 sesSistemiHazir, hedef2Yazi);
             Debug.Log((kazandi ? "KAZANDIN: " : "KAYBETTİN: ") + mesaj);
             return;

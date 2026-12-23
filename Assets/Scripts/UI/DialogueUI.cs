@@ -118,6 +118,7 @@ public class DialogueUI : MonoBehaviour
 
     public void Ilerle()
     {
+        if (!Acik || satirlar == null) return;
         // Satır hâlâ yazılıyorsa önce tamamını göster
         if (yaziliyor)
         {

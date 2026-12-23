@@ -1,0 +1,63 @@
+using System.Collections;
+using UnityEngine;
+
+// Geliştirme testi: Gün 2'yi oyuncu gibi oynar (köprüden exec Gun2Test.Kazan / Gun2Test.Bilmeden).
+public class Gun2Test : MonoBehaviour
+{
+    private bool fisiltiyiDinle;
+
+    public static void Kazan() => Baslat(true);
+    public static void Bilmeden() => Baslat(false);
+
+    static void Baslat(bool dinle)
+    {
+        Gun2Test t = new GameObject("Gun2Test").AddComponent<Gun2Test>();
+        t.fisiltiyiDinle = dinle;
+    }
+
+    void Log(string s) => Debug.Log("[Gun2Test] t=" + (GameClock.Instance != null ? GameClock.Instance.Zaman.ToString("0.0") : "-") + " " + s);
+
+    void Isinla(float x, float z)
+    {
+        GameObject pl = GameObject.Find("Player");
+        CharacterController cc = pl.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+        pl.transform.position = new Vector3(x, pl.transform.position.y, z);
+        if (cc != null) cc.enabled = true;
+    }
+
+    IEnumerator Diyaloglar()
+    {
+        while (true)
+        {
+            if (DialogueUI.Instance != null && DialogueUI.Instance.Acik)
+            {
+                yield return new WaitForSeconds(0.4f);
+                if (DialogueUI.Instance.Acik) { DialogueUI.Instance.Ilerle(); DialogueUI.Instance.Ilerle(); }
+            }
+            yield return null;
+        }
+    }
+
+    IEnumerator Start()
+    {
+        StartCoroutine(Diyaloglar());
+        GameObject.Find("NPC_DJ").GetComponent<NPCDialogue>().Konus();
+        while (!GameClock.Instance.Calisiyor) yield return null;
+        Log("saat başladı");
+        if (fisiltiyiDinle) Isinla(7.5f, -4.2f);
+        while (GameClock.Instance.Zaman < 14f) yield return null;
+        Isinla(-4f, -7.6f);
+        Log("banka gidildi");
+        PlacementSlot bank = GameObject.Find("Slot_Bank").GetComponent<PlacementSlot>();
+        while (bank.Bos && GameClock.Instance.Zaman < 40f) yield return null;
+        Log("bankta: " + (bank.Icerik != null ? bank.Icerik.name : "yok"));
+        if (bank.Icerik == null) yield break;
+        yield return new WaitForSeconds(1f);
+        CarryableObject k = bank.Icerik;
+        GameObject.Find("NPC_DJ").GetComponent<ItemReceiver>().TeslimAl(k);
+        Log("DJ'e verildi");
+        yield return new WaitForSeconds(10f);
+        Log("defter: " + string.Join(" | ", IpucuDefteri.Liste));
+    }
+}
