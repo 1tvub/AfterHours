@@ -339,7 +339,7 @@ public static partial class AfterHoursKarakter
         RenderTexture.active = null;
         Object.DestroyImmediate(kok.gameObject);
         Object.DestroyImmediate(rt);
-        ClaudeKopru.Yaz("vitrin");
+        Debug.Log("vitrin");
     }
 
     // Üç bölümde de figürleri yenile

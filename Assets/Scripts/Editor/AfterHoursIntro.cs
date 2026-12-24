@@ -122,7 +122,7 @@ public static class AfterHoursIntro
 
         string r = "";
         foreach (var x in liste) r += System.IO.Path.GetFileNameWithoutExtension(x.path) + " ";
-        ClaudeKopru.Yaz("Intro sahnesi kuruldu. Build: " + r);
+        Debug.Log("Intro sahnesi kuruldu. Build: " + r);
     }
 
     // Menü müziği (00_MainMenu açıkken)
@@ -130,7 +130,7 @@ public static class AfterHoursIntro
     {
         MuzikEkle("MenuMuzik", "Assets/Audio/menu_muzik.wav", 0.45f);
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("Menü müziği eklendi");
+        Debug.Log("Menü müziği eklendi");
     }
 
     // Bölüm 1 ortam sesleri (Level_SonYayin açıkken)
@@ -139,7 +139,7 @@ public static class AfterHoursIntro
         MuzikEkle("PasajAmbiyans", "Assets/Audio/pasaj_ambiyans.wav", 0.32f);
         MuzikEkle("OdaTonu", "Assets/Audio/oda_tonu.wav", 0.25f);
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("Bölüm sesleri eklendi");
+        Debug.Log("Bölüm sesleri eklendi");
     }
 
     static void MuzikEkle(string ad, string yol, float ses)

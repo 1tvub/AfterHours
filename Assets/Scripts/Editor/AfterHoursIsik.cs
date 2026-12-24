@@ -15,7 +15,7 @@ public static class AfterHoursIsik
         if (dl != null)
         {
             Light l = dl.GetComponent<Light>();
-            ClaudeKopru.Yaz("Directional önce: rot " + dl.transform.eulerAngles + " I " + l.intensity);
+            Debug.Log("Directional önce: rot " + dl.transform.eulerAngles + " I " + l.intensity);
             Undo.RecordObject(dl.transform, "Işık"); Undo.RecordObject(l, "Işık");
             dl.transform.rotation = Quaternion.Euler(48f, 38f, 0f);
             l.color = new Color32(255, 212, 168, 255);
@@ -62,6 +62,6 @@ public static class AfterHoursIsik
         }
 
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("Gece ışığı uygulandı");
+        Debug.Log("Gece ışığı uygulandı");
     }
 }

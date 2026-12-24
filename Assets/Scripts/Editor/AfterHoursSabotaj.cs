@@ -28,7 +28,7 @@ public static class AfterHoursSabotaj
             Vector3 p = g.transform.position;
             s += a + ": " + p.x.ToString("0.0", ci) + " " + p.y.ToString("0.0", ci) + " " + p.z.ToString("0.0", ci) + "\n";
         }
-        ClaudeKopru.Yaz(s);
+        Debug.Log(s);
     }
 
     // 1) Bölüm 1 açıkken: sonraki bölüm Sabotaj olsun, kazanma metni merak uyandırsın
@@ -38,7 +38,7 @@ public static class AfterHoursSabotaj
         Ayarla(t, "sonrakiSahne", "Level_Sabotaj");
         Ayarla(t, "kazanmaMesaji", "Son yayın başladı. Pasajda doğru kayıt çalıyor.\nAma sahnenin arkasında, şapkalı bir adam saatine bakıyordu...");
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("Bölüm 1 → Sabotaj bağlandı");
+        Debug.Log("Bölüm 1 → Sabotaj bağlandı");
     }
 
     // 2) Sabotaj sahnesini kopyalayıp kurar (Bölüm 1 kaydedilmiş olmalı)
@@ -219,7 +219,7 @@ public static class AfterHoursSabotaj
         int b1 = liste.FindIndex(x => x.path == Bolum1);
         liste.Insert(b1 + 1, new EditorBuildSettingsScene(Bolum2, true));
         EditorBuildSettings.scenes = liste.ToArray();
-        ClaudeKopru.Yaz("Sabotaj bölümü kuruldu");
+        Debug.Log("Sabotaj bölümü kuruldu");
     }
 
     static void Plan(SerializedProperty e, string ad, SabotajciAI.PlanTuru tur, float bas, float son, Transform hedef, Transform korunan, PlacementSlot slot,

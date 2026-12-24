@@ -507,7 +507,7 @@ public static class AfterHoursUIv3
 
     static bool Dlg(string t, string m, string ok, string iptal = null)
     {
-        if (ClaudeKopru.Otomatik) { ClaudeKopru.Yaz(m.Replace("\n", " | ")); return true; }
+        if (Application.isBatchMode) { Debug.Log(m.Replace("\n", " | ")); return true; }
         return iptal == null ? EditorUtility.DisplayDialog(t, m, ok) : EditorUtility.DisplayDialog(t, m, ok, iptal);
     }
 

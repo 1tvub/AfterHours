@@ -77,3 +77,5 @@ crashlytics-build.properties
 # Windows build
 /Build/
 /AfterHours_Tanitim.mp4
+
+*.slnx

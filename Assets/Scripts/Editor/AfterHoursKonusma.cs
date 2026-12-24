@@ -34,7 +34,7 @@ public static class AfterHoursKonusma
         Material baslikMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Fonts/BarlowCondensed-Bold SDF HUD.mat");
 
         DialogueUI ui = Object.FindAnyObjectByType<DialogueUI>(FindObjectsInactive.Include);
-        if (ui == null) { ClaudeKopru.Yaz("DialogueUI bulunamadı"); return; }
+        if (ui == null) { Debug.Log("DialogueUI bulunamadı"); return; }
 
         Canvas canvas = null;
         foreach (Canvas c in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include))
@@ -130,13 +130,13 @@ public static class AfterHoursKonusma
         panel.gameObject.SetActive(false);
         Undo.RegisterCreatedObjectUndo(kok.gameObject, "Konuşma");
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("Sinematik konuşma kuruldu");
+        Debug.Log("Sinematik konuşma kuruldu");
     }
 
     public static Sprite SpriteAyarla(string yol, int maks)
     {
         TextureImporter ti = AssetImporter.GetAtPath(yol) as TextureImporter;
-        if (ti == null) { ClaudeKopru.Yaz("Görsel yok: " + yol); return null; }
+        if (ti == null) { Debug.Log("Görsel yok: " + yol); return null; }
         ti.textureType = TextureImporterType.Sprite;
         ti.spriteImportMode = SpriteImportMode.Single;
         ti.alphaIsTransparency = true;

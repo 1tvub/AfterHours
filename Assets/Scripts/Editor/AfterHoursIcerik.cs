@@ -68,7 +68,7 @@ public static class AfterHoursIcerik
         }
 
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("Hikâye metinleri: " + n + " değişiklik");
+        Debug.Log("Hikâye metinleri: " + n + " değişiklik");
     }
 
     static int Diyalog(string npc, string[] satirlar, string gorevde, bool? gorevBaslatir)

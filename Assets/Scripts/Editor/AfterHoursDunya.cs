@@ -69,7 +69,7 @@ public static class AfterHoursDunya
 
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
         AssetDatabase.SaveAssets();
-        ClaudeKopru.Yaz("Pasaj dokuları uygulandı, tabela: " + tabela);
+        Debug.Log("Pasaj dokuları uygulandı, tabela: " + tabela);
     }
 
     // Küpün ön yüzü dokuyu ters gösteriyor: yatayda çevir
@@ -97,7 +97,7 @@ public static class AfterHoursDunya
     static void Uygula(string ad, Material m, Vector2 tekrar)
     {
         GameObject g = AfterHoursIcerik.Bul(ad);
-        if (g == null) { ClaudeKopru.Yaz("Yok: " + ad); return; }
+        if (g == null) { Debug.Log("Yok: " + ad); return; }
         MeshRenderer r = g.GetComponent<MeshRenderer>();
         if (r == null) return;
         m.SetTextureScale("_BaseMap", tekrar);

@@ -22,7 +22,7 @@ public static partial class AfterHoursHikaye
         BaslangicV2();
         Gun1V2();
         Gun2V2();
-        ClaudeKopru.Yaz("Hikâye V2 kuruldu");
+        Debug.Log("Hikâye V2 kuruldu");
     }
 
     // ---------- 2026 sahneleri ----------

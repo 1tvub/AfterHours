@@ -59,7 +59,7 @@ public static class AfterHoursEsya
         }
 
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("CD'ler ve raf hazır");
+        Debug.Log("CD'ler ve raf hazır");
     }
 
     public static void Kasetler()
@@ -67,7 +67,7 @@ public static class AfterHoursEsya
         Kaset(AfterHoursIcerik.Bul("CD_Dogru"), "SON YAYIN\n13.12.2004");
         Kaset(AfterHoursIcerik.Bul("CD_Yanlis"), "SON YAYIN\n13.12.2004");
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("Kasetler hazır");
+        Debug.Log("Kasetler hazır");
     }
 
     // ---- CD kutusu ----

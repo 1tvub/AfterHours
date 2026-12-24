@@ -22,7 +22,7 @@ public static class OyunBaslangic
         Menu.SetChecked(SecenekMenu, acikSahneden);
     }
 
-    // Test köprüsü için: geçici olarak açık sahneden başlat
+    // Test için: geçici olarak açık sahneden başlat
     public static void GeciciAcikSahne(bool acik)
     {
         EditorSceneManager.playModeStartScene = acik ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuYolu);
@@ -31,7 +31,7 @@ public static class OyunBaslangic
     public static void ArkaPlan()
     {
         PlayerSettings.runInBackground = true;
-        ClaudeKopru.Yaz("runInBackground = " + PlayerSettings.runInBackground);
+        UnityEngine.Debug.Log("runInBackground = " + PlayerSettings.runInBackground);
     }
 
     [MenuItem(SecenekMenu)]

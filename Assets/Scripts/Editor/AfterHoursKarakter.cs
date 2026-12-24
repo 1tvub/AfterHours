@@ -73,7 +73,7 @@ public static partial class AfterHoursKarakter
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("Karakter figürleri kuruldu: " + kurulan);
+        Debug.Log("Karakter figürleri kuruldu: " + kurulan);
     }
 
     static void FigurKur(GameObject kok, Kiyafet k)

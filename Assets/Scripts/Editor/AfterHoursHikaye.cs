@@ -35,7 +35,7 @@ public static partial class AfterHoursHikaye
 
         GameObject hud = AfterHoursIcerik.Bul("UI_v3_HUD");
         Canvas c = hud != null ? (hud.GetComponentInChildren<Canvas>(true) ?? hud.GetComponentInParent<Canvas>(true)) : null;
-        if (c == null) { ClaudeKopru.Yaz("HUD bulunamadı"); return; }
+        if (c == null) { Debug.Log("HUD bulunamadı"); return; }
 
         foreach (TusPaneli eski in Object.FindObjectsByType<TusPaneli>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             Object.DestroyImmediate(eski.gameObject);
@@ -103,7 +103,7 @@ public static partial class AfterHoursHikaye
 
         DJSahneUstu();
         Kaydet();
-        ClaudeKopru.Yaz("Başlangıç bölümü hazır");
+        Debug.Log("Başlangıç bölümü hazır");
     }
 
     // ---------- Gün 1: Sabotaj (AfterHoursSabotaj.Kur'dan sonra) ----------
@@ -127,7 +127,7 @@ public static partial class AfterHoursHikaye
         Ayarla(t, "sonrakiSahne", "Level_Kostebek");
         Ayarla(t, "kazanmaMesaji", "Gece yarısı. İlk notalar hoparlörlerden yükseldi.\nSelim eli boş çıktı. Ama kapıdan çıkarken birine göz kırptı…");
         Kaydet();
-        ClaudeKopru.Yaz("Gün 1 düzenlendi");
+        Debug.Log("Gün 1 düzenlendi");
     }
 
     // ---------- Gün 2: Köstebek ----------
@@ -328,7 +328,7 @@ public static partial class AfterHoursHikaye
 
         Kaydet();
         SahneEkle(Gun2, Gun1);
-        ClaudeKopru.Yaz("Gün 2 kuruldu");
+        Debug.Log("Gün 2 kuruldu");
     }
 
     // ---------- Epilog ----------
@@ -365,7 +365,7 @@ public static partial class AfterHoursHikaye
         so.ApplyModifiedProperties();
         Kaydet();
         SahneEkle(Epilog, Gun2);
-        ClaudeKopru.Yaz("Epilog kuruldu");
+        Debug.Log("Epilog kuruldu");
     }
 
     // Intro'daki metin düzeltmesi
@@ -382,7 +382,7 @@ public static partial class AfterHoursHikaye
         }
         so.ApplyModifiedProperties();
         Kaydet();
-        ClaudeKopru.Yaz("Intro metni düzeltildi");
+        Debug.Log("Intro metni düzeltildi");
     }
 
     // ---------- GECE AKIŞI paneli ----------
@@ -418,7 +418,7 @@ public static partial class AfterHoursHikaye
             Object h = a.GetArrayElementAtIndex(i).FindPropertyRelative("hedef").objectReferenceValue;
             r += " " + (h != null ? h.name : "null");
         }
-        ClaudeKopru.Yaz(r);
+        Debug.Log(r);
     }
 
     // DJ sahnenin önünde değil, üstünde dursun

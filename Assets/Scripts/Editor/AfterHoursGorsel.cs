@@ -20,7 +20,7 @@ public static class AfterHoursGorsel
             EditorSceneManager.SaveOpenScenes();
         }
         AssetDatabase.SaveAssets();
-        ClaudeKopru.Yaz("Görsel paket tamam");
+        Debug.Log("Görsel paket tamam");
     }
 
     static void Kalite()
@@ -128,7 +128,7 @@ public static class AfterHoursGorsel
             Object.DestroyImmediate(rt); Object.DestroyImmediate(t);
         }
         rig.position = eski; cam.orthographicSize = eskiBoy;
-        ClaudeKopru.Yaz("onizle");
+        Debug.Log("onizle");
     }
 
     static T Al<T>(VolumeProfile p) where T : VolumeComponent
@@ -463,6 +463,6 @@ public static class AfterHoursGorsel
             EditorSceneManager.MarkSceneDirty(d.gameObject.scene);
             EditorSceneManager.SaveOpenScenes();
         }
-        ClaudeKopru.Yaz("Selim portresi bağlandı: " + (sp != null));
+        Debug.Log("Selim portresi bağlandı: " + (sp != null));
     }
 }

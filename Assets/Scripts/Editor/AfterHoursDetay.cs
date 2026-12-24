@@ -103,7 +103,7 @@ public static class AfterHoursDetay
         }
 
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-        ClaudeKopru.Yaz("Ortam detayları eklendi: " + SceneManager.GetActiveScene().name);
+        Debug.Log("Ortam detayları eklendi: " + SceneManager.GetActiveScene().name);
     }
 
     static void Bank(Transform kok, Vector3 p, Material ahsap, Material metal)
