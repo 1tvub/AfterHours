@@ -54,7 +54,7 @@ Kullanılan paketler: Universal Render Pipeline, AI Navigation, Input System, Te
 
 ## Yapay zekâ kullanımı
 
-Oyunun fikri, bölüm yapısı ve tasarım kararları bana ait. Kodun büyük kısmında, görsellerde, karakter modellerinde ve metinlerde yapay zekâdan (ağırlıklı olarak Claude) yararlandım.
+Oyunun fikri, bölüm yapısı ve tasarım kararları bana ait. Kodun büyük kısmında, görsellerde, ve metinlerde yapay zekâdan (ağırlıklı olarak Claude) yararlandım.
 
 ---
 
